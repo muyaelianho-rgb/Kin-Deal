@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024.00 1024.00" role="img" aria-label="Kin Deal">
+<rect width="1024" height="1024" rx="224" fill="#0D213C"/>
+<g>
+  <path fill="#D4B074" d="M 512.00 224.00 L 761.35 443.66 L 761.35 788.00 L 262.65 788.00 L 262.65 443.66 Z"/>
+  <path fill="#0D213C" d="M 443.73 449.60 H 580.27 V 788.00 H 443.73 Z"/>
+  <path fill="#D4B074" d="M 473.41 598.02 A 38.59 38.59 0 1 0 550.59 598.02 A 38.59 38.59 0 1 0 473.41 598.02 Z M 494.19 603.81 H 529.81 V 681.14 H 494.19 Z"/>
+</g>
+</svg>
