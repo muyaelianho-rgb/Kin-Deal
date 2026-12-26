@@ -11,6 +11,7 @@ const links = [
   { href: "/annonces", label: "Annonces" },
   { href: "/visites", label: "Visites" },
   { href: "/gestion", label: "Gestion" },
+  { href: "/publier", label: "Publier" },
 ];
 
 export function Header() {

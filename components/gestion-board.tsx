@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { formatDate, formatMoney, nextDueDate } from "@/lib/format";
-import { getProperty } from "@/lib/properties";
+import { findListing, getPublishedListings, getPublishedServerSnapshot, subscribeListings } from "@/lib/listings";
 import { commitState, getServerSnapshot, getSnapshot, subscribe } from "@/lib/store";
 import type { MaintenanceRequest } from "@/lib/types";
 
@@ -13,10 +13,11 @@ const DUE_DAY = 5;
 
 export function GestionBoard() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  useSyncExternalStore(subscribeListings, getPublishedListings, getPublishedServerSnapshot);
   const [message, setMessage] = useState("");
-  const followed = state.leaseId ? getProperty(state.leaseId) : undefined;
+  const followed = state.leaseId ? findListing(state.leaseId) : undefined;
   const rental = followed?.deal === "location" ? followed : undefined;
-  const lease = rental ?? getProperty(DEMO_ID);
+  const lease = rental ?? findListing(DEMO_ID);
   const usingDemo = !rental;
 
   if (!lease) return null;
@@ -49,7 +50,9 @@ export function GestionBoard() {
         ) : (
           <p className="mb-4 text-sm text-ink/60">Bail suivi sur cet appareil.</p>
         )}
-        <p className="text-xs uppercase tracking-[0.18em] text-gold">{lease.neighborhood}</p>
+        <p className="text-xs uppercase tracking-[0.18em] text-gold">
+          {lease.quartier}, {lease.commune}
+        </p>
         <h2 className="mt-2 font-serif text-4xl">
           <Link href={`/annonces/${lease.id}`}>{lease.title}</Link>
         </h2>

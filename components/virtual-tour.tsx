@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { PropertyPhoto } from "@/components/property-photo";
 import type { Property } from "@/lib/types";
 
 export function VirtualTour({ property }: { property: Property }) {
@@ -38,7 +38,7 @@ export function VirtualTour({ property }: { property: Property }) {
             exit={{ opacity: 0, x: direction * -36 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Image src={room.photo} alt="" fill sizes="100vw" className="object-cover" />
+            <PropertyPhoto src={room.photo} alt="" sizes="100vw" className="object-cover" />
           </motion.div>
         </AnimatePresence>
       </div>
