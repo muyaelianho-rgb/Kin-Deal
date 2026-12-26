@@ -1,8 +1,10 @@
 "use client";
 
-import { communes, districts, quartiersFor } from "@/lib/kinshasa";
-import { categories } from "@/lib/properties";
+import { useState } from "react";
+import { communes, districts, getCommune, quartiersFor } from "@/lib/kinshasa";
 import { categoryLabel } from "@/lib/format";
+import { nearbyRadii } from "@/lib/nearby";
+import { categories } from "@/lib/properties";
 import type { ListingQuery } from "@/lib/types";
 
 export function ListingFilters({
@@ -15,11 +17,59 @@ export function ListingFilters({
   submitLabel?: string;
 }) {
   const quartiers = quartiersFor(query.commune);
+  const [locateError, setLocateError] = useState("");
+
+  function setAround(autour: string) {
+    if (!autour) {
+      onChange({ ...query, autour: "", lat: null, lng: null });
+      return;
+    }
+    if (autour === "moi") {
+      onChange({ ...query, autour: "moi" });
+      locate();
+      return;
+    }
+    const commune = getCommune(autour);
+    if (!commune) return;
+    setLocateError("");
+    onChange({ ...query, autour: commune.name, lat: commune.lat, lng: commune.lng });
+  }
+
+  function locate() {
+    if (!navigator.geolocation) {
+      setLocateError("Cet appareil ne donne pas la position. Choisissez une commune.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocateError("");
+        onChange({
+          ...query,
+          autour: "moi",
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+      },
+      () => {
+        setLocateError("La position n’est pas disponible. Choisissez une commune pour chercher à proximité.");
+      },
+      { enableHighAccuracy: false, timeout: 8000 },
+    );
+  }
 
   return (
     <form
       className="grid gap-3 rounded-3xl border border-line bg-paper p-4 md:grid-cols-2 lg:grid-cols-3"
-      onSubmit={submitLabel ? undefined : (event) => event.preventDefault()}
+      onSubmit={(event) => {
+        if (!submitLabel) {
+          event.preventDefault();
+          return;
+        }
+        if (query.autour === "moi" && (query.lat === null || query.lng === null)) {
+          event.preventDefault();
+          locate();
+        }
+      }}
       action={submitLabel ? "/annonces" : undefined}
       method={submitLabel ? "get" : undefined}
     >
@@ -100,6 +150,45 @@ export function ListingFilters({
           ))}
         </select>
       </label>
+      <label className="block text-sm">
+        <span className="mb-1 block text-ink/60">À proximité de</span>
+        <select
+          name="autour"
+          value={query.autour}
+          onChange={(event) => setAround(event.target.value)}
+          className="w-full rounded-xl border border-line bg-ivory px-3 py-2"
+        >
+          <option value="">Toute la ville</option>
+          <option value="moi">Ma position</option>
+          {communes.map((commune) => (
+            <option key={commune.name} value={commune.name}>
+              {commune.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block text-sm">
+        <span className="mb-1 block text-ink/60">Rayon</span>
+        <select
+          name="rayon"
+          value={query.rayon}
+          onChange={(event) => onChange({ ...query, rayon: Number(event.target.value) })}
+          className="w-full rounded-xl border border-line bg-ivory px-3 py-2"
+        >
+          {nearbyRadii.map((radius) => (
+            <option key={radius} value={radius}>
+              {radius} km
+            </option>
+          ))}
+        </select>
+      </label>
+      {query.autour === "moi" && query.lat !== null && query.lng !== null ? (
+        <>
+          <input type="hidden" name="lat" value={query.lat} />
+          <input type="hidden" name="lng" value={query.lng} />
+        </>
+      ) : null}
+      {locateError ? <p className="text-sm text-ink/70 md:col-span-2 lg:col-span-3">{locateError}</p> : null}
       {submitLabel ? (
         <div className="flex items-end">
           <button type="submit" className="rounded-full bg-ink px-5 py-2.5 text-sm text-ivory">

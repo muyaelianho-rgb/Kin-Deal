@@ -11,10 +11,7 @@ export function PropertyLocation({
   lat: number;
   lng: number;
 }) {
-  const delta = 0.012;
-  const bbox = `${lng - delta},${lat - delta},${lng + delta},${lat + delta}`;
-  const embed = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat}%2C${lng}`;
-  const open = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${lat}%2C${lng}`;
 
   return (
     <section className="mt-14">
@@ -25,11 +22,13 @@ export function PropertyLocation({
         <span className="mx-2 text-ink/30">·</span>
         {quartier}, {commune}, Kinshasa
       </p>
-      <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-paper">
-        <iframe title={`Carte de ${address}`} src={embed} className="h-80 w-full border-0" loading="lazy" />
-      </div>
-      <a href={open} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm underline decoration-gold underline-offset-4">
-        Ouvrir la carte
+      <a
+        href={directions}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-5 inline-flex rounded-full bg-ink px-5 py-2.5 text-sm text-ivory"
+      >
+        Itinéraire
       </a>
     </section>
   );

@@ -46,6 +46,31 @@ export function categoryLabel(category: PropertyCategory): string {
       return "Studio";
     case "terrain":
       return "Terrain";
+    case "hotel":
+      return "Hôtel";
+    case "bureau":
+      return "Bureau";
+    case "restaurant":
+      return "Restaurant";
+    default: {
+      const exhaustive: never = category;
+      return exhaustive;
+    }
+  }
+}
+
+export function showsRooms(category: PropertyCategory): boolean {
+  switch (category) {
+    case "appartement":
+    case "maison":
+    case "villa":
+    case "studio":
+    case "hotel":
+      return true;
+    case "terrain":
+    case "bureau":
+    case "restaurant":
+      return false;
     default: {
       const exhaustive: never = category;
       return exhaustive;

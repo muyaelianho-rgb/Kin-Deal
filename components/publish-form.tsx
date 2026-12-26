@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { communes, districts, placeCenter, quartiersFor } from "@/lib/kinshasa";
-import { categoryLabel } from "@/lib/format";
+import { categoryLabel, showsRooms } from "@/lib/format";
 import {
   getPublishedListings,
   getPublishedServerSnapshot,
@@ -49,7 +49,17 @@ export function PublishForm() {
   function changeCategory(next: PropertyCategory) {
     setCategory(next);
     if (photo.startsWith("/photos/")) {
-      setPhoto(next === "appartement" || next === "studio" ? "/photos/apartment.jpg" : next === "villa" ? "/photos/villa.jpg" : "/photos/garden.jpg");
+      setPhoto(
+        next === "appartement" || next === "studio" || next === "hotel"
+          ? "/photos/apartment.jpg"
+          : next === "villa"
+            ? "/photos/villa.jpg"
+            : next === "bureau"
+              ? "/photos/living.jpg"
+              : next === "restaurant"
+                ? "/photos/kitchen.jpg"
+                : "/photos/garden.jpg",
+      );
     }
   }
 
@@ -80,7 +90,7 @@ export function PublishForm() {
       address,
       lat: center.lat,
       lng: center.lng,
-      beds: category === "terrain" ? 0 : Number(beds),
+      beds: showsRooms(category) ? Number(beds) : 0,
       baths: category === "terrain" ? 0 : Number(baths),
       area: Number(area),
       photo,
@@ -169,17 +179,17 @@ export function PublishForm() {
               className="w-full rounded-xl border border-line bg-ivory px-3 py-2"
             />
           </label>
+          {showsRooms(category) ? (
+            <label className="block text-sm">
+              <span className="mb-1 block text-ink/60">Chambres</span>
+              <input value={beds} onChange={(event) => setBeds(event.target.value)} inputMode="numeric" className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
+            </label>
+          ) : null}
           {category === "terrain" ? null : (
-            <>
-              <label className="block text-sm">
-                <span className="mb-1 block text-ink/60">Chambres</span>
-                <input value={beds} onChange={(event) => setBeds(event.target.value)} inputMode="numeric" className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block text-ink/60">Salles d’eau</span>
-                <input value={baths} onChange={(event) => setBaths(event.target.value)} inputMode="numeric" className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
-              </label>
-            </>
+            <label className="block text-sm">
+              <span className="mb-1 block text-ink/60">Salles d’eau</span>
+              <input value={baths} onChange={(event) => setBaths(event.target.value)} inputMode="numeric" className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
+            </label>
           )}
           <label className="block text-sm sm:col-span-2">
             <span className="mb-1 block text-ink/60">Description</span>
@@ -208,7 +218,7 @@ export function PublishForm() {
           </fieldset>
         </div>
         <p className="mt-4 text-sm text-ink/60">
-          La carte de l’annonce sera centrée sur {quartier}, {commune}.
+          L’itinéraire de l’annonce partira de {quartier}, {commune}.
         </p>
         {error ? <p className="mt-3 text-sm text-ink">{error}</p> : null}
         {savedId ? (

@@ -10,6 +10,10 @@ const initial: ListingQuery = {
   category: "tous",
   commune: "",
   quartier: "",
+  autour: "",
+  lat: null,
+  lng: null,
+  rayon: 5,
 };
 
 export function HomeSearch() {
