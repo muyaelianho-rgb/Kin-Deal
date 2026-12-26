@@ -3,16 +3,17 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { getProperty } from "@/lib/properties";
+import { findListing, getPublishedListings, getPublishedServerSnapshot, subscribeListings } from "@/lib/listings";
 import { commitState, getServerSnapshot, getSnapshot, subscribe } from "@/lib/store";
 import type { Property } from "@/lib/types";
 
 function listed(ids: string[]): Property[] {
-  return ids.map(getProperty).filter((property): property is Property => Boolean(property));
+  return ids.map(findListing).filter((property): property is Property => Boolean(property));
 }
 
 export function VisitsBoard() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  useSyncExternalStore(subscribeListings, getPublishedListings, getPublishedServerSnapshot);
   const tours = listed(state.tourIds);
   const saved = listed(state.savedIds);
 
@@ -46,7 +47,7 @@ export function VisitsBoard() {
                       {property.title}
                     </Link>
                     <p className="text-sm text-ink/60">
-                      {property.neighborhood} · {property.rooms.length} pièces
+                      {property.quartier}, {property.commune} · {property.rooms.length} pièces
                     </p>
                   </div>
                   <button type="button" onClick={() => removeTour(property.id)} className="text-sm text-ink/60">

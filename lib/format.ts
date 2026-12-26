@@ -1,4 +1,4 @@
-import type { DealType } from "@/lib/types";
+import type { DealType, PropertyCategory } from "@/lib/types";
 
 const money = new Intl.NumberFormat("fr-FR");
 const longDate = new Intl.DateTimeFormat("fr-FR", {
@@ -32,6 +32,29 @@ export function dealLabel(deal: DealType): string {
       return exhaustive;
     }
   }
+}
+
+export function categoryLabel(category: PropertyCategory): string {
+  switch (category) {
+    case "appartement":
+      return "Appartement";
+    case "maison":
+      return "Maison";
+    case "villa":
+      return "Villa";
+    case "studio":
+      return "Studio";
+    case "terrain":
+      return "Terrain";
+    default: {
+      const exhaustive: never = category;
+      return exhaustive;
+    }
+  }
+}
+
+export function formatPlace(commune: string, quartier: string): string {
+  return `${quartier}, ${commune}`;
 }
 
 export function formatDate(iso: string): string {

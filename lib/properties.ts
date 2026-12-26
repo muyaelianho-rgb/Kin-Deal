@@ -1,4 +1,4 @@
-import type { ListingQuery, Property } from "@/lib/types";
+import type { ListingQuery, Property, PropertyCategory } from "./types";
 
 const villa = "/photos/villa.jpg";
 const apartment = "/photos/apartment.jpg";
@@ -7,14 +7,20 @@ const living = "/photos/living.jpg";
 const kitchen = "/photos/kitchen.jpg";
 const suite = "/photos/suite.jpg";
 
+export const categories: PropertyCategory[] = ["appartement", "maison", "villa", "studio", "terrain"];
+
 export const properties: Property[] = [
   {
     id: "villa-palmiers",
     title: "Villa des Palmiers",
     deal: "location",
+    category: "villa",
     price: 2800,
-    neighborhood: "Gombe",
+    commune: "Gombe",
+    quartier: "Golf",
     address: "12, avenue des Palmiers",
+    lat: -4.3098,
+    lng: 15.3012,
     beds: 4,
     baths: 3,
     area: 320,
@@ -32,9 +38,13 @@ export const properties: Property[] = [
     id: "appartement-fleuve",
     title: "Appartement du Fleuve",
     deal: "vente",
+    category: "appartement",
     price: 485000,
-    neighborhood: "Gombe",
+    commune: "Gombe",
+    quartier: "Fleuve",
     address: "8, boulevard du 30 Juin",
+    lat: -4.2974,
+    lng: 15.2868,
     beds: 3,
     baths: 2,
     area: 168,
@@ -52,9 +62,13 @@ export const properties: Property[] = [
     id: "maison-binza",
     title: "Maison du Jardin",
     deal: "vente",
+    category: "maison",
     price: 320000,
-    neighborhood: "Ngaliema",
-    address: "4, avenue de la Colline, Binza",
+    commune: "Ngaliema",
+    quartier: "Binza-Pigeon",
+    address: "4, avenue de la Colline",
+    lat: -4.372,
+    lng: 15.246,
     beds: 5,
     baths: 3,
     area: 280,
@@ -72,9 +86,13 @@ export const properties: Property[] = [
     id: "studio-limete",
     title: "Studio Lumière",
     deal: "location",
+    category: "studio",
     price: 650,
-    neighborhood: "Limete",
+    commune: "Limete",
+    quartier: "Résidentiel",
     address: "21, avenue de l’École",
+    lat: -4.351,
+    lng: 15.341,
     beds: 1,
     baths: 1,
     area: 42,
@@ -90,9 +108,13 @@ export const properties: Property[] = [
     id: "residence-macampagne",
     title: "Résidence Ma Campagne",
     deal: "location",
+    category: "appartement",
     price: 1900,
-    neighborhood: "Ngaliema",
-    address: "15, avenue des Orangers",
+    commune: "Ngaliema",
+    quartier: "Joli Parc",
+    address: "15, avenue des Orangers, Ma Campagne",
+    lat: -4.3515,
+    lng: 15.241,
     beds: 3,
     baths: 2,
     area: 150,
@@ -110,9 +132,13 @@ export const properties: Property[] = [
     id: "penthouse-gombe",
     title: "Penthouse Royal",
     deal: "vente",
+    category: "appartement",
     price: 760000,
-    neighborhood: "Gombe",
+    commune: "Gombe",
+    quartier: "Commerce",
     address: "3, avenue Wagenia",
+    lat: -4.3042,
+    lng: 15.3124,
     beds: 4,
     baths: 4,
     area: 410,
@@ -126,11 +152,28 @@ export const properties: Property[] = [
       { id: "suite", name: "Suite", note: "Une des quatre suites, salle de bain en pierre.", photo: suite },
     ],
   },
+  {
+    id: "terrain-kimuenza",
+    title: "Parcelle de Kimuenza",
+    deal: "vente",
+    category: "terrain",
+    price: 85000,
+    commune: "Mont-Ngafula",
+    quartier: "Kimuenza",
+    address: "Route de Kimuenza, parcelle 18",
+    lat: -4.478,
+    lng: 15.268,
+    beds: 0,
+    baths: 0,
+    area: 1200,
+    photo: garden,
+    description:
+      "Parcelle plane, bornée, avec un accès depuis la route. Le terrain est dégagé, prêt pour une maison ou un petit immeuble.",
+    rooms: [{ id: "parcelle", name: "Parcelle", note: "Terrain nu, clôture basse, accès véhicule.", photo: garden }],
+  },
 ];
 
-export const neighborhoods = [...new Set(properties.map((property) => property.neighborhood))];
-
-export function getProperty(id: string): Property | undefined {
+export function getSeedProperty(id: string): Property | undefined {
   return properties.find((property) => property.id === id);
 }
 
@@ -138,14 +181,24 @@ export function filterProperties(list: Property[], query: ListingQuery): Propert
   const text = query.q.trim().toLowerCase();
   return list.filter((property) => {
     if (query.deal !== "tous" && property.deal !== query.deal) return false;
-    if (query.quartier && property.neighborhood !== query.quartier) return false;
+    if (query.category !== "tous" && property.category !== query.category) return false;
+    if (query.commune && property.commune !== query.commune) return false;
+    if (query.quartier && property.quartier !== query.quartier) return false;
     if (!text) return true;
-    const haystack = `${property.title} ${property.neighborhood} ${property.address} ${property.description}`.toLowerCase();
+    const haystack =
+      `${property.title} ${property.commune} ${property.quartier} ${property.address} ${property.category} ${property.description}`.toLowerCase();
     return haystack.includes(text);
   });
 }
 
 export function parseDeal(value: string | undefined): ListingQuery["deal"] {
   if (value === "vente" || value === "location") return value;
+  return "tous";
+}
+
+export function parseCategory(value: string | undefined): ListingQuery["category"] {
+  if (value === "appartement" || value === "maison" || value === "villa" || value === "studio" || value === "terrain") {
+    return value;
+  }
   return "tous";
 }

@@ -1,5 +1,7 @@
 export type DealType = "vente" | "location";
 
+export type PropertyCategory = "appartement" | "maison" | "villa" | "studio" | "terrain";
+
 export type Room = {
   id: string;
   name: string;
@@ -11,9 +13,13 @@ export type Property = {
   id: string;
   title: string;
   deal: DealType;
+  category: PropertyCategory;
   price: number;
-  neighborhood: string;
+  commune: string;
+  quartier: string;
   address: string;
+  lat: number;
+  lng: number;
   beds: number;
   baths: number;
   area: number;
@@ -25,6 +31,8 @@ export type Property = {
 export type ListingQuery = {
   q: string;
   deal: "tous" | DealType;
+  category: "tous" | PropertyCategory;
+  commune: string;
   quartier: string;
 };
 
