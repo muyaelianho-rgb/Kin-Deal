@@ -1,6 +1,14 @@
 export type DealType = "vente" | "location";
 
-export type PropertyCategory = "appartement" | "maison" | "villa" | "studio" | "terrain";
+export type PropertyCategory =
+  | "appartement"
+  | "maison"
+  | "villa"
+  | "studio"
+  | "terrain"
+  | "hotel"
+  | "bureau"
+  | "restaurant";
 
 export type Room = {
   id: string;
@@ -34,6 +42,10 @@ export type ListingQuery = {
   category: "tous" | PropertyCategory;
   commune: string;
   quartier: string;
+  autour: string;
+  lat: number | null;
+  lng: number | null;
+  rayon: number;
 };
 
 export type MaintenanceRequest = {

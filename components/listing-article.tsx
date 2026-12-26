@@ -3,7 +3,7 @@ import { PropertyActions } from "@/components/property-actions";
 import { PropertyLocation } from "@/components/property-location";
 import { PropertyPhoto } from "@/components/property-photo";
 import { VirtualTour } from "@/components/virtual-tour";
-import { categoryLabel, dealLabel, formatMoney, formatPlace } from "@/lib/format";
+import { categoryLabel, dealLabel, formatMoney, formatPlace, showsRooms } from "@/lib/format";
 import type { Property } from "@/lib/types";
 
 export function ListingArticle({ property }: { property: Property }) {
@@ -29,9 +29,7 @@ export function ListingArticle({ property }: { property: Property }) {
           <p className="font-serif text-3xl">{formatMoney(property.price, property.deal)}</p>
           <ul className="mt-6 space-y-2 text-sm text-ivory/80">
             <li>{property.area} m²</li>
-            {property.category === "terrain" ? (
-              <li>Terrain</li>
-            ) : (
+            {showsRooms(property.category) ? (
               <>
                 <li>
                   {property.beds} chambre{property.beds > 1 ? "s" : ""}
@@ -40,6 +38,8 @@ export function ListingArticle({ property }: { property: Property }) {
                   {property.baths} salle{property.baths > 1 ? "s" : ""} d’eau
                 </li>
               </>
+            ) : (
+              <li>{categoryLabel(property.category)}</li>
             )}
           </ul>
         </aside>

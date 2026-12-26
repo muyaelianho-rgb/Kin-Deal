@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Kin Deal",
     short_name: "Kin Deal",
-    description: "See it. Secure it.",
+    description: "Voyez-le. Sécurisez-le.",
     start_url: "/",
     scope: "/",
     display: "standalone",

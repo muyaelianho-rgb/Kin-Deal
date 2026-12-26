@@ -13,7 +13,11 @@ export default function HomePage() {
       <section className="grid items-end gap-10 lg:grid-cols-[1.1fr_0.9fr]">
         <Reveal>
           <p className="text-xs uppercase tracking-[0.22em] text-gold">Kinshasa</p>
-          <h1 className="mt-4 max-w-xl font-serif text-6xl leading-[0.95] sm:text-7xl">See it. Secure it.</h1>
+          <h1 className="mt-4 max-w-xl font-serif text-5xl leading-[0.95] sm:text-6xl">
+            Voyez-le.
+            <br />
+            Sécurisez-le.
+          </h1>
           <p className="mt-6 max-w-md text-lg leading-8 text-ink/75">
             Annonces, gestion locative et visites virtuelles pour les particuliers. L’application s’installe depuis le
             navigateur.
@@ -55,7 +59,9 @@ export default function HomePage() {
         <StaggerItem>
           <article className="h-full rounded-3xl bg-ink p-6 text-ivory">
             <h2 className="font-serif text-3xl">Annonces</h2>
-            <p className="mt-3 text-sm leading-6 text-ivory/75">Recherche par catégorie, commune et quartier, dans les 24 communes.</p>
+            <p className="mt-3 text-sm leading-6 text-ivory/75">
+              Recherche par catégorie, commune, quartier et proximité, dans les 24 communes.
+            </p>
           </article>
         </StaggerItem>
         <StaggerItem>

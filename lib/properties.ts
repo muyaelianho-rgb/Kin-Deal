@@ -7,7 +7,16 @@ const living = "/photos/living.jpg";
 const kitchen = "/photos/kitchen.jpg";
 const suite = "/photos/suite.jpg";
 
-export const categories: PropertyCategory[] = ["appartement", "maison", "villa", "studio", "terrain"];
+export const categories: PropertyCategory[] = [
+  "appartement",
+  "maison",
+  "villa",
+  "studio",
+  "terrain",
+  "hotel",
+  "bureau",
+  "restaurant",
+];
 
 export const properties: Property[] = [
   {
@@ -171,6 +180,73 @@ export const properties: Property[] = [
       "Parcelle plane, bornée, avec un accès depuis la route. Le terrain est dégagé, prêt pour une maison ou un petit immeuble.",
     rooms: [{ id: "parcelle", name: "Parcelle", note: "Terrain nu, clôture basse, accès véhicule.", photo: garden }],
   },
+  {
+    id: "hotel-fleuve",
+    title: "Hôtel du Fleuve",
+    deal: "vente",
+    category: "hotel",
+    price: 1250000,
+    commune: "Gombe",
+    quartier: "Fleuve",
+    address: "18, avenue de la Justice",
+    lat: -4.2988,
+    lng: 15.2924,
+    beds: 42,
+    baths: 42,
+    area: 1800,
+    photo: apartment,
+    description:
+      "Hôtel de quarante-deux chambres face au fleuve. La réception ouvre sur un salon, et le restaurant occupe le rez-de-chaussée.",
+    rooms: [
+      { id: "facade", name: "Façade", note: "Entrée gardée, enseigne discrète.", photo: apartment },
+      { id: "salon", name: "Salon", note: "Réception et salon des clients.", photo: living },
+      { id: "suite", name: "Chambre", note: "Chambre type, salle d’eau attenante.", photo: suite },
+    ],
+  },
+  {
+    id: "bureau-commerce",
+    title: "Bureau Commerce",
+    deal: "location",
+    category: "bureau",
+    price: 2200,
+    commune: "Gombe",
+    quartier: "Commerce",
+    address: "6, avenue du Port",
+    lat: -4.3031,
+    lng: 15.3098,
+    beds: 0,
+    baths: 2,
+    area: 140,
+    photo: living,
+    description:
+      "Plateau de bureaux au deuxième étage. Salle de réunion, deux bureaux fermés et un open space clair.",
+    rooms: [
+      { id: "plateau", name: "Open space", note: "Postes le long des fenêtres.", photo: living },
+      { id: "reunion", name: "Salle de réunion", note: "Table pour huit personnes.", photo: suite },
+    ],
+  },
+  {
+    id: "restaurant-matonge",
+    title: "Restaurant Matonge",
+    deal: "location",
+    category: "restaurant",
+    price: 1800,
+    commune: "Kalamu",
+    quartier: "Matonge 1",
+    address: "11, avenue Kasa-Vubu",
+    lat: -4.3394,
+    lng: 15.3142,
+    beds: 0,
+    baths: 2,
+    area: 160,
+    photo: kitchen,
+    description:
+      "Salle de restaurant sur rue passante. Cuisine équipée à l’arrière, terrasse couverte et réserve.",
+    rooms: [
+      { id: "salle", name: "Salle", note: "Tables côté rue, lumière du soir.", photo: living },
+      { id: "cuisine", name: "Cuisine", note: "Plan de cuisson et réserve attenante.", photo: kitchen },
+    ],
+  },
 ];
 
 export function getSeedProperty(id: string): Property | undefined {
@@ -179,7 +255,7 @@ export function getSeedProperty(id: string): Property | undefined {
 
 export function filterProperties(list: Property[], query: ListingQuery): Property[] {
   const text = query.q.trim().toLowerCase();
-  return list.filter((property) => {
+  const matched = list.filter((property) => {
     if (query.deal !== "tous" && property.deal !== query.deal) return false;
     if (query.category !== "tous" && property.category !== query.category) return false;
     if (query.commune && property.commune !== query.commune) return false;
@@ -189,6 +265,28 @@ export function filterProperties(list: Property[], query: ListingQuery): Propert
       `${property.title} ${property.commune} ${property.quartier} ${property.address} ${property.category} ${property.description}`.toLowerCase();
     return haystack.includes(text);
   });
+
+  const { lat, lng } = query;
+  if (lat === null || lng === null || !query.autour) return matched;
+
+  return matched
+    .map((property) => ({
+      property,
+      km: distanceKm(lat, lng, property.lat, property.lng),
+    }))
+    .filter((item) => item.km <= query.rayon)
+    .sort((a, b) => a.km - b.km)
+    .map((item) => item.property);
+}
+
+function distanceKm(fromLat: number, fromLng: number, toLat: number, toLng: number): number {
+  const earthKm = 6371;
+  const lat1 = (fromLat * Math.PI) / 180;
+  const lat2 = (toLat * Math.PI) / 180;
+  const dLat = ((toLat - fromLat) * Math.PI) / 180;
+  const dLng = ((toLng - fromLng) * Math.PI) / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 2 * earthKm * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
 export function parseDeal(value: string | undefined): ListingQuery["deal"] {
@@ -197,8 +295,6 @@ export function parseDeal(value: string | undefined): ListingQuery["deal"] {
 }
 
 export function parseCategory(value: string | undefined): ListingQuery["category"] {
-  if (value === "appartement" || value === "maison" || value === "villa" || value === "studio" || value === "terrain") {
-    return value;
-  }
+  if (value && categories.includes(value as PropertyCategory)) return value as PropertyCategory;
   return "tous";
 }

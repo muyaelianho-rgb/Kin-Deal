@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { PropertyPhoto } from "@/components/property-photo";
-import { categoryLabel, dealLabel, formatMoney, formatPlace } from "@/lib/format";
+import { categoryLabel, dealLabel, formatMoney, formatPlace, showsRooms } from "@/lib/format";
 import type { Property } from "@/lib/types";
 
-export function PropertyCard({ property }: { property: Property }) {
+export function PropertyCard({ property, distance }: { property: Property; distance?: string }) {
   return (
     <motion.div whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 320, damping: 24 }}>
       <Link href={`/annonces/${property.id}`} className="group block">
@@ -31,12 +31,18 @@ export function PropertyCard({ property }: { property: Property }) {
             {formatMoney(property.price, property.deal)}
             <span className="mx-2 text-ink/30">·</span>
             {property.area} m²
-            {property.category === "terrain" ? null : (
+            {showsRooms(property.category) ? (
               <>
                 <span className="mx-2 text-ink/30">·</span>
                 {property.beds} ch.
               </>
-            )}
+            ) : null}
+            {distance ? (
+              <>
+                <span className="mx-2 text-ink/30">·</span>
+                {distance}
+              </>
+            ) : null}
           </p>
         </article>
       </Link>

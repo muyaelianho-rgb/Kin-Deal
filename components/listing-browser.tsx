@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ListingFilters } from "@/components/listing-filters";
 import { PropertyCard } from "@/components/property-card";
 import { getPublishedListings, getPublishedServerSnapshot, subscribeListings } from "@/lib/listings";
+import { distanceKm, formatDistance } from "@/lib/nearby";
 import { filterProperties, properties } from "@/lib/properties";
 import type { ListingQuery } from "@/lib/types";
 
@@ -23,6 +24,12 @@ export function ListingBrowser({ initial }: { initial: ListingQuery }) {
     if (next.deal !== "tous") params.set("deal", next.deal);
     if (next.commune) params.set("commune", next.commune);
     if (next.quartier) params.set("quartier", next.quartier);
+    if (next.autour) params.set("autour", next.autour);
+    if (next.autour === "moi" && next.lat !== null && next.lng !== null) {
+      params.set("lat", String(next.lat));
+      params.set("lng", String(next.lng));
+    }
+    if (next.autour) params.set("rayon", String(next.rayon));
     const search = params.toString();
     router.replace(search ? `/annonces?${search}` : "/annonces", { scroll: false });
   }
@@ -56,7 +63,14 @@ export function ListingBrowser({ initial }: { initial: ListingQuery }) {
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.28 }}
                 >
-                  <PropertyCard property={property} />
+                  <PropertyCard
+                    property={property}
+                    distance={
+                      query.lat !== null && query.lng !== null && query.autour
+                        ? formatDistance(distanceKm(query.lat, query.lng, property.lat, property.lng))
+                        : undefined
+                    }
+                  />
                 </motion.div>
               ))}
             </AnimatePresence>
