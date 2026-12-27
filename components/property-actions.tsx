@@ -1,39 +1,88 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { commitState, getServerSnapshot, getSnapshot, subscribe } from "@/lib/store";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { Property } from "@/lib/types";
 
+type Space = {
+  savedIds: string[];
+  tourIds: string[];
+  leaseId: string | null;
+};
+
 export function PropertyActions({ property }: { property: Property }) {
-  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const saved = state.savedIds.includes(property.id);
-  const tour = state.tourIds.includes(property.id);
-  const lease = state.leaseId === property.id;
+  const [space, setSpace] = useState<Space | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
-  function toggleSaved() {
-    const savedIds = saved ? state.savedIds.filter((id) => id !== property.id) : [...state.savedIds, property.id];
-    commitState({ ...state, savedIds });
+  useEffect(() => {
+    void fetch("/api/me/space", { cache: "no-store" }).then(async (response) => {
+      if (!response.ok) {
+        setSignedIn(false);
+        return;
+      }
+      setSignedIn(true);
+      setSpace((await response.json()) as Space);
+    });
+  }, []);
+
+  async function save(next: Space) {
+    const response = await fetch("/api/me/space", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(next),
+    });
+    if (response.ok) setSpace((await response.json()) as Space);
   }
 
-  function toggleTour() {
-    const tourIds = tour ? state.tourIds.filter((id) => id !== property.id) : [...state.tourIds, property.id];
-    commitState({ ...state, tourIds });
+  if (signedIn === false) {
+    return (
+      <p className="mt-8 text-sm text-ink/70">
+        <Link href="/connexion" className="underline decoration-gold underline-offset-4">
+          Connectez-vous
+        </Link>{" "}
+        pour garder ce bien, la visite ou le bail. Ces notes restent liées à votre compte.
+      </p>
+    );
   }
 
-  function followLease() {
-    commitState({ ...state, leaseId: lease ? null : property.id });
-  }
+  if (!space) return null;
+
+  const saved = space.savedIds.includes(property.id);
+  const tour = space.tourIds.includes(property.id);
+  const lease = space.leaseId === property.id;
 
   return (
     <div className="mt-8 flex flex-wrap gap-2">
-      <button type="button" onClick={toggleTour} className="rounded-full bg-ink px-4 py-2 text-sm text-ivory">
+      <button
+        type="button"
+        onClick={() =>
+          void save({
+            ...space,
+            tourIds: tour ? space.tourIds.filter((id) => id !== property.id) : [...space.tourIds, property.id],
+          })
+        }
+        className="rounded-full bg-ink px-4 py-2 text-sm text-ivory"
+      >
         {tour ? "Visite enregistrée" : "Enregistrer la visite"}
       </button>
-      <button type="button" onClick={toggleSaved} className="rounded-full border border-line px-4 py-2 text-sm">
+      <button
+        type="button"
+        onClick={() =>
+          void save({
+            ...space,
+            savedIds: saved ? space.savedIds.filter((id) => id !== property.id) : [...space.savedIds, property.id],
+          })
+        }
+        className="rounded-full border border-line px-4 py-2 text-sm"
+      >
         {saved ? "Bien gardé" : "Garder ce bien"}
       </button>
       {property.deal === "location" ? (
-        <button type="button" onClick={followLease} className="rounded-full border border-line px-4 py-2 text-sm">
+        <button
+          type="button"
+          onClick={() => void save({ ...space, leaseId: lease ? null : property.id })}
+          className="rounded-full border border-line px-4 py-2 text-sm"
+        >
           {lease ? "Bail suivi" : "Suivre ce bail"}
         </button>
       ) : null}

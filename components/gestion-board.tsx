@@ -1,55 +1,73 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { formatDate, formatMoney, nextDueDate } from "@/lib/format";
 import { findListing, getPublishedListings, getPublishedServerSnapshot, subscribeListings } from "@/lib/listings";
-import { commitState, getServerSnapshot, getSnapshot, subscribe } from "@/lib/store";
 import type { MaintenanceRequest } from "@/lib/types";
 
-const DEMO_ID = "villa-palmiers";
 const DUE_DAY = 5;
 
-export function GestionBoard() {
-  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  useSyncExternalStore(subscribeListings, getPublishedListings, getPublishedServerSnapshot);
-  const [message, setMessage] = useState("");
-  const followed = state.leaseId ? findListing(state.leaseId) : undefined;
-  const rental = followed?.deal === "location" ? followed : undefined;
-  const lease = rental ?? findListing(DEMO_ID);
-  const usingDemo = !rental;
+type Space = {
+  leaseId: string | null;
+  requests: MaintenanceRequest[];
+};
 
-  if (!lease) return null;
+export function GestionBoard() {
+  useSyncExternalStore(subscribeListings, getPublishedListings, getPublishedServerSnapshot);
+  const [space, setSpace] = useState<Space | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    void fetch("/api/me/space", { cache: "no-store" }).then(async (response) => {
+      if (!response.ok) {
+        setSignedIn(false);
+        return;
+      }
+      setSignedIn(true);
+      setSpace((await response.json()) as Space);
+    });
+  }, []);
+
+  if (signedIn === false) {
+    return (
+      <p className="text-ink/70">
+        <Link href="/connexion" className="underline decoration-gold underline-offset-4">
+          Connectez-vous
+        </Link>{" "}
+        pour voir votre bail et vos demandes.
+      </p>
+    );
+  }
+  if (!space) return <p className="text-ink/70">Chargement de votre espace…</p>;
+
+  const lease = space.leaseId ? findListing(space.leaseId) : undefined;
+  if (!lease || lease.deal !== "location") {
+    return <p className="text-ink/70">Ouvrez une location et choisissez « Suivre ce bail ».</p>;
+  }
 
   const due = nextDueDate(DUE_DAY);
-  const propertyRequests = state.requests.filter((request) => request.propertyId === lease.id);
+  const propertyRequests = space.requests.filter((request) => request.propertyId === lease.id);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = message.trim();
     if (!text || !lease) return;
-    const request: MaintenanceRequest = {
-      id: crypto.randomUUID(),
-      propertyId: lease.id,
-      message: text,
-      createdAt: new Date().toISOString(),
-    };
-    commitState({ ...state, requests: [request, ...state.requests] });
+    const response = await fetch("/api/me/space", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ propertyId: lease.id, message: text }),
+    });
+    if (!response.ok) return;
+    setSpace((await response.json()) as Space);
     setMessage("");
   }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
       <section className="rounded-3xl border border-line bg-paper p-6">
-        {usingDemo ? (
-          <p className="mb-4 rounded-2xl bg-gold/20 px-4 py-3 text-sm">
-            Exemple de bail, enregistré sur cet appareil. Ouvrez une location et choisissez « Suivre ce bail » pour le
-            remplacer.
-          </p>
-        ) : (
-          <p className="mb-4 text-sm text-ink/60">Bail suivi sur cet appareil.</p>
-        )}
+        <p className="mb-4 text-sm text-ink/60">Bail suivi sur votre compte.</p>
         <p className="text-xs uppercase tracking-[0.18em] text-gold">
           {lease.quartier}, {lease.commune}
         </p>
@@ -74,7 +92,7 @@ export function GestionBoard() {
       </section>
       <section className="rounded-3xl border border-line bg-paper p-6">
         <h2 className="font-serif text-3xl">Demande au bailleur</h2>
-        <form onSubmit={submit} className="mt-4">
+        <form onSubmit={(event) => void submit(event)} className="mt-4">
           <label className="block text-sm">
             <span className="sr-only">Message</span>
             <textarea
@@ -94,20 +112,12 @@ export function GestionBoard() {
           {propertyRequests.length === 0 ? (
             <li className="text-sm text-ink/60">Aucune demande pour ce bail.</li>
           ) : (
-            <AnimatePresence initial={false}>
-              {propertyRequests.map((request) => (
-                <motion.li
-                  key={request.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="rounded-2xl border border-line px-4 py-3 text-sm"
-                >
-                  <p>{request.message}</p>
-                  <p className="mt-1 text-ink/50">{formatDate(request.createdAt)}</p>
-                </motion.li>
-              ))}
-            </AnimatePresence>
+            propertyRequests.map((request) => (
+              <li key={request.id} className="rounded-2xl border border-line px-4 py-3 text-sm">
+                <p>{request.message}</p>
+                <p className="mt-1 text-ink/50">{formatDate(request.createdAt)}</p>
+              </li>
+            ))
           )}
         </ul>
       </section>

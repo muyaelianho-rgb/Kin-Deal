@@ -9,7 +9,7 @@ export default function PublierPage() {
       <h1 className="mt-3 font-serif text-5xl">Publier une annonce</h1>
       <p className="mt-3 max-w-2xl text-ink/70">
         Déposez un appartement, une maison, une villa, un studio, un terrain, un hôtel, un bureau ou un restaurant.
-        Indiquez la commune, le quartier et l’adresse. L’annonce reste sur cet appareil et apparaît dans les recherches.
+        Indiquez la commune, le quartier et l’adresse. La publication demande un compte, et le serveur revérifie le prix.
       </p>
       <div className="mt-8">
         <PublishForm />
