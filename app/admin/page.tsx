@@ -1,0 +1,66 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { readAccount } from "@/lib/auth";
+import { sql } from "@/lib/db";
+
+export const metadata = { title: "Administration" };
+export const dynamic = "force-dynamic";
+
+export default async function AdminPage() {
+  const jar = await cookies();
+  const token = jar.get("kin_session")?.value;
+  const request = new Request("http://kin-deal.local/admin", {
+    headers: token ? { cookie: `kin_session=${token}` } : {},
+  });
+  const account = await readAccount(request);
+
+  if (!account || account.role !== "admin") {
+    return (
+      <div>
+        <h1 className="font-serif text-5xl">Page verrouillée</h1>
+        <p className="mt-3 max-w-xl text-ink/70">L’administration est réservée au compte administrateur.</p>
+        {account ? null : (
+          <Link href="/connexion" className="mt-6 inline-block text-sm underline decoration-gold underline-offset-4">
+            Se connecter
+          </Link>
+        )}
+      </div>
+    );
+  }
+
+  const users = await sql<{ email: string; name: string; role: string }>(
+    "select email, name, role from users order by created_at desc",
+  );
+  const listings = await sql<{ title: string; price: number }>("select title, price from listings order by created_at desc");
+
+  return (
+    <div>
+      <p className="text-xs uppercase tracking-[0.18em] text-gold">Administration</p>
+      <h1 className="mt-3 font-serif text-5xl">Comptes et annonces</h1>
+      <section className="mt-8">
+        <h2 className="font-serif text-3xl">Comptes</h2>
+        <ul className="mt-4 space-y-2">
+          {users.map((user) => (
+            <li key={user.email} className="rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
+              {user.name} · {user.email} · {user.role === "admin" ? "administrateur" : "propriétaire"}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="mt-8">
+        <h2 className="font-serif text-3xl">Annonces publiées</h2>
+        {listings.length === 0 ? (
+          <p className="mt-4 text-ink/70">Aucune annonce publiée.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {listings.map((listing) => (
+              <li key={listing.title} className="rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
+                {listing.title} · {listing.price} USD
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

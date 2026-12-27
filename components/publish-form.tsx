@@ -1,18 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
-import { communes, districts, placeCenter, quartiersFor } from "@/lib/kinshasa";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { communes, districts, quartiersFor } from "@/lib/kinshasa";
 import { categoryLabel, showsRooms } from "@/lib/format";
-import {
-  getPublishedListings,
-  getPublishedServerSnapshot,
-  publishListing,
-  removeListing,
-  subscribeListings,
-} from "@/lib/listings";
+import { forgetListing, rememberListing } from "@/lib/listings";
 import { categories } from "@/lib/properties";
-import type { DealType, PropertyCategory } from "@/lib/types";
+import type { DealType, Property, PropertyCategory } from "@/lib/types";
 
 const photos = [
   { src: "/photos/villa.jpg", label: "Villa" },
@@ -23,7 +17,9 @@ const photos = [
 ];
 
 export function PublishForm() {
-  const published = useSyncExternalStore(subscribeListings, getPublishedListings, getPublishedServerSnapshot);
+  const [ready, setReady] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [mine, setMine] = useState<Property[]>([]);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<PropertyCategory>("appartement");
   const [deal, setDeal] = useState<DealType>("location");
@@ -36,10 +32,22 @@ export function PublishForm() {
   const [baths, setBaths] = useState("1");
   const [description, setDescription] = useState("");
   const [photo, setPhoto] = useState("/photos/apartment.jpg");
+  const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [savedId, setSavedId] = useState("");
   const quartiers = useMemo(() => quartiersFor(commune), [commune]);
-  const center = placeCenter(commune, quartier);
+
+  useEffect(() => {
+    void fetch("/api/auth/me", { cache: "no-store" }).then(async (response) => {
+      setSignedIn(response.ok);
+      setReady(true);
+      if (!response.ok) return;
+      const own = await fetch("/api/me/listings", { cache: "no-store" });
+      if (!own.ok) return;
+      const mineBody = (await own.json()) as { listings?: Property[] };
+      setMine(mineBody.listings ?? []);
+    });
+  }, []);
 
   function changeCommune(next: string) {
     setCommune(next);
@@ -48,7 +56,7 @@ export function PublishForm() {
 
   function changeCategory(next: PropertyCategory) {
     setCategory(next);
-    if (photo.startsWith("/photos/")) {
+    if (!file) {
       setPhoto(
         next === "appartement" || next === "studio" || next === "hotel"
           ? "/photos/apartment.jpg"
@@ -63,56 +71,72 @@ export function PublishForm() {
     }
   }
 
-  async function onPhoto(file: File | undefined) {
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("Choisissez une image.");
-      return;
-    }
-    if (file.size > 240_000) {
-      setError("La photo doit rester sous 240 Ko.");
-      return;
-    }
-    const data = await readFile(file);
-    setPhoto(data);
+  function onPhoto(next: File | undefined) {
+    if (!next) return;
+    setFile(next);
     setError("");
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const result = publishListing({
-      title,
-      deal,
-      category,
-      price: Number(price),
-      commune,
-      quartier,
-      address,
-      lat: center.lat,
-      lng: center.lng,
-      beds: showsRooms(category) ? Number(beds) : 0,
-      baths: category === "terrain" ? 0 : Number(baths),
-      area: Number(area),
-      photo,
-      description,
-    });
-    if (typeof result === "string") {
-      setError(result);
+    const data = new FormData();
+    data.set("title", title);
+    data.set("deal", deal);
+    data.set("category", category);
+    data.set("price", price);
+    data.set("commune", commune);
+    data.set("quartier", quartier);
+    data.set("address", address);
+    data.set("area", area);
+    data.set("beds", showsRooms(category) ? beds : "0");
+    data.set("baths", category === "terrain" ? "0" : baths);
+    data.set("description", description);
+    if (file) data.set("photo", file);
+    else data.set("catalogPhoto", photo);
+    const response = await fetch("/api/listings", { method: "POST", body: data });
+    const body = (await response.json().catch(() => null)) as { error?: string; listing?: Property } | null;
+    if (!response.ok || !body?.listing) {
+      setError(body?.error ?? "La publication a été refusée.");
       setSavedId("");
       return;
     }
+    rememberListing(body.listing);
+    setMine((current) => [body.listing as Property, ...current]);
     setError("");
-    setSavedId(result.id);
+    setSavedId(body.listing.id);
     setTitle("");
     setAddress("");
     setDescription("");
     setPrice("");
     setArea("");
+    setFile(null);
+  }
+
+  async function remove(id: string) {
+    const response = await fetch(`/api/listings/${id}`, { method: "DELETE" });
+    if (!response.ok) {
+      setError("Cette annonce n’a pas pu être retirée.");
+      return;
+    }
+    forgetListing(id);
+    setMine((current) => current.filter((property) => property.id !== id));
+  }
+
+  if (!ready) return <p className="text-ink/70">Vérification du compte…</p>;
+  if (!signedIn) {
+    return (
+      <p className="text-ink/70">
+        Connectez-vous pour publier une annonce.{" "}
+        <Link href="/connexion" className="underline decoration-gold underline-offset-4">
+          Se connecter
+        </Link>
+      </p>
+    );
   }
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-      <form onSubmit={submit} className="rounded-3xl border border-line bg-paper p-6">
+      <form onSubmit={(event) => void submit(event)} className="rounded-3xl border border-line bg-paper p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm sm:col-span-2">
             <span className="mb-1 block text-ink/60">Titre</span>
@@ -202,8 +226,11 @@ export function PublishForm() {
                 <button
                   key={item.src}
                   type="button"
-                  onClick={() => setPhoto(item.src)}
-                  className={photo === item.src ? "rounded-full bg-ink px-3 py-1 text-sm text-ivory" : "rounded-full border border-line px-3 py-1 text-sm"}
+                  onClick={() => {
+                    setFile(null);
+                    setPhoto(item.src);
+                  }}
+                  className={!file && photo === item.src ? "rounded-full bg-ink px-3 py-1 text-sm text-ivory" : "rounded-full border border-line px-3 py-1 text-sm"}
                 >
                   {item.label}
                 </button>
@@ -213,12 +240,12 @@ export function PublishForm() {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               className="mt-3 block text-sm"
-              onChange={(event) => void onPhoto(event.target.files?.[0])}
+              onChange={(event) => onPhoto(event.target.files?.[0])}
             />
           </fieldset>
         </div>
         <p className="mt-4 text-sm text-ink/60">
-          L’itinéraire de l’annonce partira de {quartier}, {commune}.
+          L’itinéraire de l’annonce partira de {quartier}, {commune}. Le serveur revérifie le prix et la photo.
         </p>
         {error ? <p className="mt-3 text-sm text-ink">{error}</p> : null}
         {savedId ? (
@@ -235,12 +262,12 @@ export function PublishForm() {
       </form>
       <section>
         <h2 className="font-serif text-3xl">Vos annonces</h2>
-        <p className="mt-2 text-sm text-ink/70">Elles apparaissent dans Annonces sur cet appareil.</p>
-        {published.length === 0 ? (
+        <p className="mt-2 text-sm text-ink/70">Seul votre compte peut les retirer.</p>
+        {mine.length === 0 ? (
           <p className="mt-6 text-ink/70">Aucune annonce publiée pour l’instant.</p>
         ) : (
           <ul className="mt-6 space-y-4">
-            {published.map((property) => (
+            {mine.map((property) => (
               <li key={property.id} className="rounded-2xl border border-line bg-paper px-4 py-3">
                 <Link href={`/annonces/${property.id}`} className="font-serif text-2xl">
                   {property.title}
@@ -248,7 +275,7 @@ export function PublishForm() {
                 <p className="text-sm text-ink/60">
                   {property.quartier}, {property.commune}
                 </p>
-                <button type="button" onClick={() => removeListing(property.id)} className="mt-2 text-sm text-ink/60">
+                <button type="button" onClick={() => void remove(property.id)} className="mt-2 text-sm text-ink/60">
                   Retirer
                 </button>
               </li>
@@ -258,13 +285,4 @@ export function PublishForm() {
       </section>
     </div>
   );
-}
-
-function readFile(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
 }
