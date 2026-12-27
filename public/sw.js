@@ -1,4 +1,4 @@
-const CACHE = "kin-deal-v3";
+const CACHE = "kin-deal-v4";
 const SHELL = ["/", "/annonces", "/visites", "/gestion", "/publier", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

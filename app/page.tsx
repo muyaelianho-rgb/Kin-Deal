@@ -3,10 +3,16 @@ import Link from "next/link";
 import { HomeSearch } from "@/components/home-search";
 import { PropertyCard } from "@/components/property-card";
 import { Reveal, Stagger, StaggerItem } from "@/components/reveal";
-import { properties } from "@/lib/properties";
+import { categoryLabel } from "@/lib/format";
+import { categories, properties } from "@/lib/properties";
 
 export default function HomePage() {
-  const featured = properties.slice(0, 3);
+  const featured = properties.filter((property) =>
+    property.category === "villa" || property.category === "appartement" || property.category === "maison",
+  ).slice(0, 3);
+  const commercial = properties.filter(
+    (property) => property.category === "hotel" || property.category === "bureau" || property.category === "restaurant",
+  );
 
   return (
     <div>
@@ -19,8 +25,7 @@ export default function HomePage() {
             Sécurisez-le.
           </h1>
           <p className="mt-6 max-w-md text-lg leading-8 text-ink/75">
-            Annonces, gestion locative et visites virtuelles pour les particuliers. L’application s’installe depuis le
-            navigateur.
+            Logements, terrains, hôtels, bureaux et restaurants. Visites et gestion locative, depuis le navigateur.
           </p>
         </Reveal>
         <Reveal delay={0.12} className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-ink">
@@ -39,6 +44,18 @@ export default function HomePage() {
         <HomeSearch />
       </Reveal>
 
+      <nav aria-label="Catégories" className="mt-6 flex flex-wrap gap-2">
+        {categories.map((category) => (
+          <Link
+            key={category}
+            href={`/annonces?categorie=${category}`}
+            className="rounded-full border border-line bg-paper px-4 py-2 text-sm text-ink/80 hover:border-ink hover:text-ink"
+          >
+            {categoryLabel(category)}
+          </Link>
+        ))}
+      </nav>
+
       <section className="mt-16">
         <Reveal className="flex items-end justify-between">
           <h2 className="font-serif text-4xl">Biens choisis</h2>
@@ -55,12 +72,28 @@ export default function HomePage() {
         </Stagger>
       </section>
 
+      <section className="mt-16">
+        <Reveal className="flex items-end justify-between">
+          <h2 className="font-serif text-4xl">Hôtels, bureaux et restaurants</h2>
+          <Link href="/annonces" className="text-sm text-ink/60">
+            Voir les annonces
+          </Link>
+        </Reveal>
+        <Stagger className="mt-8 grid gap-10 md:grid-cols-3">
+          {commercial.map((property) => (
+            <StaggerItem key={property.id}>
+              <PropertyCard property={property} />
+            </StaggerItem>
+          ))}
+        </Stagger>
+      </section>
+
       <Stagger className="mt-20 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <StaggerItem>
           <article className="h-full rounded-3xl bg-ink p-6 text-ivory">
             <h2 className="font-serif text-3xl">Annonces</h2>
             <p className="mt-3 text-sm leading-6 text-ivory/75">
-              Recherche par catégorie, commune, quartier et proximité, dans les 24 communes.
+              Hôtels, restaurants, bureaux, logements et terrains, par commune, quartier et proximité.
             </p>
           </article>
         </StaggerItem>

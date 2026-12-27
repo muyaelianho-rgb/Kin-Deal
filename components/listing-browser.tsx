@@ -5,16 +5,38 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ListingFilters } from "@/components/listing-filters";
 import { PropertyCard } from "@/components/property-card";
+import { categoryLabel } from "@/lib/format";
 import { getPublishedListings, getPublishedServerSnapshot, subscribeListings } from "@/lib/listings";
 import { distanceKm, formatDistance } from "@/lib/nearby";
-import { filterProperties, properties } from "@/lib/properties";
+import { categories, filterProperties, properties } from "@/lib/properties";
 import type { ListingQuery } from "@/lib/types";
+
+function queryKey(query: ListingQuery) {
+  return [
+    query.q,
+    query.deal,
+    query.category,
+    query.commune,
+    query.quartier,
+    query.autour,
+    query.lat,
+    query.lng,
+    query.rayon,
+  ].join("|");
+}
 
 export function ListingBrowser({ initial }: { initial: ListingQuery }) {
   const router = useRouter();
   const [query, setQuery] = useState(initial);
+  const [seenKey, setSeenKey] = useState(() => queryKey(initial));
   const published = useSyncExternalStore(subscribeListings, getPublishedListings, getPublishedServerSnapshot);
   const results = useMemo(() => filterProperties([...published, ...properties], query), [published, query]);
+  const initialKey = queryKey(initial);
+
+  if (seenKey !== initialKey) {
+    setSeenKey(initialKey);
+    setQuery(initial);
+  }
 
   function update(next: ListingQuery) {
     setQuery(next);
@@ -24,12 +46,13 @@ export function ListingBrowser({ initial }: { initial: ListingQuery }) {
     if (next.deal !== "tous") params.set("deal", next.deal);
     if (next.commune) params.set("commune", next.commune);
     if (next.quartier) params.set("quartier", next.quartier);
-    if (next.autour) params.set("autour", next.autour);
-    if (next.autour === "moi" && next.lat !== null && next.lng !== null) {
+    const located = next.autour === "moi" && next.lat !== null && next.lng !== null;
+    if (next.autour && (next.autour !== "moi" || located)) params.set("autour", next.autour);
+    if (located) {
       params.set("lat", String(next.lat));
       params.set("lng", String(next.lng));
     }
-    if (next.autour) params.set("rayon", String(next.rayon));
+    if (next.autour && (next.autour !== "moi" || located)) params.set("rayon", String(next.rayon));
     const search = params.toString();
     router.replace(search ? `/annonces?${search}` : "/annonces", { scroll: false });
   }
@@ -37,6 +60,29 @@ export function ListingBrowser({ initial }: { initial: ListingQuery }) {
   return (
     <div>
       <ListingFilters query={query} onChange={update} />
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Catégories">
+        <button
+          type="button"
+          onClick={() => update({ ...query, category: "tous" })}
+          className={`rounded-full border px-4 py-2 text-sm ${
+            query.category === "tous" ? "border-ink bg-ink text-ivory" : "border-line bg-paper text-ink/80"
+          }`}
+        >
+          Toutes
+        </button>
+        {categories.map((category) => (
+          <button
+            key={category}
+            type="button"
+            onClick={() => update({ ...query, category })}
+            className={`rounded-full border px-4 py-2 text-sm ${
+              query.category === category ? "border-ink bg-ink text-ivory" : "border-line bg-paper text-ink/80"
+            }`}
+          >
+            {categoryLabel(category)}
+          </button>
+        ))}
+      </div>
       <p className="mt-6 text-sm text-ink/60">
         {results.length} bien{results.length > 1 ? "s" : ""}
       </p>
