@@ -49,6 +49,19 @@ test("filtre les hôtels, bureaux et restaurants", () => {
   assert.equal(filterProperties(properties, { ...empty, category: "restaurant" })[0]?.id, "restaurant-matonge");
 });
 
+test("les hôtels et restaurants restent hors vente et location", () => {
+  const sales = filterProperties(properties, { ...empty, deal: "vente" });
+  const rents = filterProperties(properties, { ...empty, deal: "location" });
+  const visits = filterProperties(properties, { ...empty, deal: "visite" });
+  assert.equal(sales.some((property) => property.category === "hotel" || property.category === "restaurant"), false);
+  assert.equal(rents.some((property) => property.category === "hotel" || property.category === "restaurant"), false);
+  assert.deepEqual(
+    visits.map((property) => property.id),
+    ["hotel-fleuve", "restaurant-matonge"],
+  );
+  assert.equal(visits.every((property) => property.deal === "visite" && property.price === 0), true);
+});
+
 test("garde les biens dans le rayon et les trie du plus proche", () => {
   const gombe = communes.find((commune) => commune.name === "Gombe");
   assert.ok(gombe);
@@ -76,8 +89,8 @@ test("Kinshasa compte 24 communes et leurs quartiers", () => {
 });
 
 test("formate le loyer et le prix de vente", () => {
-  assert.match(formatMoney(2800, "location"), /2[\s\u202f]?800 USD \/ mois/);
-  assert.equal(formatMoney(320000, "vente").includes("/ mois"), false);
+  assert.equal(formatMoney(2800, "location"), "2 800 USD / mois");
+  assert.equal(formatMoney(485000, "vente"), "485 000 USD");
 });
 
 test("échéance du mois suivant si le jour est passé", () => {

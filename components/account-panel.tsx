@@ -36,7 +36,7 @@ export function AccountPanel() {
   }
 
   return (
-    <div className="max-w-md rounded-3xl border border-line bg-paper p-6">
+    <div className="max-w-md border-t border-ink/15 pt-5">
       <p className="font-serif text-3xl">{user.name}</p>
       <p className="mt-2 text-sm text-ink/70">{user.email}</p>
       {user.role === "admin" ? (
@@ -44,7 +44,7 @@ export function AccountPanel() {
           Administration
         </Link>
       ) : null}
-      <button type="button" onClick={() => void logout()} className="mt-5 block rounded-full border border-line px-4 py-2 text-sm">
+      <button type="button" onClick={() => void logout()} className="btn-quiet mt-5">
         Se déconnecter
       </button>
     </div>

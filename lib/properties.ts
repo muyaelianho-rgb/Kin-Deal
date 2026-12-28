@@ -183,20 +183,20 @@ export const properties: Property[] = [
   {
     id: "hotel-fleuve",
     title: "Hôtel du Fleuve",
-    deal: "vente",
+    deal: "visite",
     category: "hotel",
-    price: 1250000,
+    price: 0,
     commune: "Gombe",
     quartier: "Fleuve",
     address: "18, avenue de la Justice",
     lat: -4.2988,
     lng: 15.2924,
-    beds: 42,
-    baths: 42,
-    area: 1800,
+    beds: 0,
+    baths: 0,
+    area: 0,
     photo: apartment,
     description:
-      "Hôtel de quarante-deux chambres face au fleuve. La réception ouvre sur un salon, et le restaurant occupe le rez-de-chaussée.",
+      "Hôtel face au fleuve, à visiter avant de s’y rendre. La réception ouvre sur un salon, et les chambres se parcourent pièce par pièce.",
     rooms: [
       { id: "facade", name: "Façade", note: "Entrée gardée, enseigne discrète.", photo: apartment },
       { id: "salon", name: "Salon", note: "Réception et salon des clients.", photo: living },
@@ -228,20 +228,20 @@ export const properties: Property[] = [
   {
     id: "restaurant-matonge",
     title: "Restaurant Matonge",
-    deal: "location",
+    deal: "visite",
     category: "restaurant",
-    price: 1800,
+    price: 0,
     commune: "Kalamu",
     quartier: "Matonge 1",
     address: "11, avenue Kasa-Vubu",
     lat: -4.3394,
     lng: 15.3142,
     beds: 0,
-    baths: 2,
-    area: 160,
-    photo: kitchen,
+    baths: 0,
+    area: 0,
+    photo: living,
     description:
-      "Salle de restaurant sur rue passante. Cuisine équipée à l’arrière, terrasse couverte et réserve.",
+      "Restaurant sur rue passante, à visiter avant de s’y rendre. La salle, la cuisine et la terrasse se parcourent, puis l’itinéraire mène à l’adresse.",
     rooms: [
       { id: "salle", name: "Salle", note: "Tables côté rue, lumière du soir.", photo: living },
       { id: "cuisine", name: "Cuisine", note: "Plan de cuisson et réserve attenante.", photo: kitchen },
@@ -256,7 +256,9 @@ export function getSeedProperty(id: string): Property | undefined {
 export function filterProperties(list: Property[], query: ListingQuery): Property[] {
   const text = query.q.trim().toLowerCase();
   const matched = list.filter((property) => {
-    if (query.deal !== "tous" && property.deal !== query.deal) return false;
+    const visit = property.category === "hotel" || property.category === "restaurant";
+    if (query.deal === "visite" && !visit) return false;
+    if (query.deal !== "tous" && query.deal !== "visite" && (visit || property.deal !== query.deal)) return false;
     if (query.category !== "tous" && property.category !== query.category) return false;
     if (query.commune && property.commune !== query.commune) return false;
     if (query.quartier && property.quartier !== query.quartier) return false;
@@ -290,7 +292,7 @@ function distanceKm(fromLat: number, fromLng: number, toLat: number, toLng: numb
 }
 
 export function parseDeal(value: string | undefined): ListingQuery["deal"] {
-  if (value === "vente" || value === "location") return value;
+  if (value === "vente" || value === "location" || value === "visite") return value;
   return "tous";
 }
 

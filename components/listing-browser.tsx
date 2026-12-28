@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ListingFilters } from "@/components/listing-filters";
@@ -60,13 +59,11 @@ export function ListingBrowser({ initial }: { initial: ListingQuery }) {
   return (
     <div>
       <ListingFilters query={query} onChange={update} />
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Catégories">
+      <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-sm" role="group" aria-label="Catégories">
         <button
           type="button"
           onClick={() => update({ ...query, category: "tous" })}
-          className={`rounded-full border px-4 py-2 text-sm ${
-            query.category === "tous" ? "border-ink bg-ink text-ivory" : "border-line bg-paper text-ink/80"
-          }`}
+          className={query.category === "tous" ? "text-ink underline decoration-gold underline-offset-4" : "text-ink/60 hover:text-ink"}
         >
           Toutes
         </button>
@@ -75,54 +72,35 @@ export function ListingBrowser({ initial }: { initial: ListingQuery }) {
             key={category}
             type="button"
             onClick={() => update({ ...query, category })}
-            className={`rounded-full border px-4 py-2 text-sm ${
-              query.category === category ? "border-ink bg-ink text-ivory" : "border-line bg-paper text-ink/80"
-            }`}
+            className={
+              query.category === category ? "text-ink underline decoration-gold underline-offset-4" : "text-ink/60 hover:text-ink"
+            }
           >
             {categoryLabel(category)}
           </button>
         ))}
       </div>
       <p className="mt-6 text-sm text-ink/60">
-        {results.length} bien{results.length > 1 ? "s" : ""}
+        {results.length} résultat{results.length > 1 ? "s" : ""}
       </p>
-      <AnimatePresence mode="wait">
-        {results.length === 0 ? (
-          <motion.p
-            key="empty"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="mt-8 font-serif text-3xl"
-          >
-            Aucun bien pour cette recherche.
-          </motion.p>
-        ) : (
-          <motion.div layout className="mt-6 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-            <AnimatePresence mode="popLayout">
-              {results.map((property) => (
-                <motion.div
-                  key={property.id}
-                  layout
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.28 }}
-                >
-                  <PropertyCard
-                    property={property}
-                    distance={
-                      query.lat !== null && query.lng !== null && query.autour
-                        ? formatDistance(distanceKm(query.lat, query.lng, property.lat, property.lng))
-                        : undefined
-                    }
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {results.length === 0 ? (
+        <p className="mt-8 font-serif text-3xl">Aucun résultat pour cette recherche.</p>
+      ) : (
+        <div className="mt-4 border-t border-ink/15">
+          {results.map((property) => (
+            <PropertyCard
+              key={property.id}
+              property={property}
+              layout="row"
+              distance={
+                query.lat !== null && query.lng !== null && query.autour
+                  ? formatDistance(distanceKm(query.lat, query.lng, property.lat, property.lng))
+                  : undefined
+              }
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

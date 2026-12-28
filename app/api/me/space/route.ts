@@ -36,6 +36,10 @@ export async function PUT(request: Request) {
     await sql("insert into saved_items (user_id, property_id, kind) values ($1, $2, 'tour')", [account.id, id]);
   }
   if (leaseId) {
+    const leased = getSeedProperty(leaseId) ?? (await getPublicListing(leaseId));
+    if (!leased || leased.deal !== "location") {
+      return Response.json({ error: "Ce lieu ne se suit pas comme un bail." }, { status: 400 });
+    }
     await sql("insert into saved_items (user_id, property_id, kind) values ($1, $2, 'lease')", [account.id, leaseId]);
   }
   return Response.json(await readSpace(account.id), { headers: { "cache-control": "private, no-store" } });

@@ -7,8 +7,8 @@ const longDate = new Intl.DateTimeFormat("fr-FR", {
   year: "numeric",
 });
 
-export function formatMoney(amount: number, deal: DealType): string {
-  const value = `${money.format(amount)} USD`;
+export function formatMoney(amount: number, deal: Exclude<DealType, "visite">): string {
+  const value = `${money.format(amount).replace(/[\u202f\u00a0]/g, " ")} USD`;
   switch (deal) {
     case "location":
       return `${value} / mois`;
@@ -27,8 +27,29 @@ export function dealLabel(deal: DealType): string {
       return "Location";
     case "vente":
       return "Vente";
+    case "visite":
+      return "Visite";
     default: {
       const exhaustive: never = deal;
+      return exhaustive;
+    }
+  }
+}
+
+export function isVisitPlace(category: PropertyCategory): boolean {
+  switch (category) {
+    case "hotel":
+    case "restaurant":
+      return true;
+    case "appartement":
+    case "maison":
+    case "villa":
+    case "studio":
+    case "terrain":
+    case "bureau":
+      return false;
+    default: {
+      const exhaustive: never = category;
       return exhaustive;
     }
   }

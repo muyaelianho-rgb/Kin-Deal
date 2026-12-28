@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { PropertyPhoto } from "@/components/property-photo";
+import { isVisitPlace } from "@/lib/format";
 import type { Property } from "@/lib/types";
 
 export function VirtualTour({ property }: { property: Property }) {
@@ -20,14 +21,16 @@ export function VirtualTour({ property }: { property: Property }) {
     <section className="mt-14">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-gold">Visite virtuelle</p>
-          <h2 className="mt-2 font-serif text-4xl">Parcourir les pièces</h2>
+          <p className="text-sm text-ink/55">Visite virtuelle</p>
+          <h2 className="mt-1 font-serif text-3xl">
+            {isVisitPlace(property.category) ? "Parcourir les espaces" : "Parcourir les pièces"}
+          </h2>
         </div>
         <p className="text-sm text-ink/60">
           {index + 1} / {property.rooms.length}
         </p>
       </div>
-      <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-3xl bg-ink">
+      <div className="relative mt-6 aspect-[16/9] overflow-hidden bg-ink">
         <AnimatePresence initial={false} custom={direction} mode="wait">
           <motion.div
             key={room.id}
@@ -59,7 +62,7 @@ export function VirtualTour({ property }: { property: Property }) {
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}
-            className="rounded-full border border-line px-4 py-2 text-sm disabled:opacity-40"
+            className="btn-quiet"
             disabled={index === 0}
             onClick={() => goTo(index - 1)}
           >
@@ -68,7 +71,7 @@ export function VirtualTour({ property }: { property: Property }) {
           <motion.button
             type="button"
             whileTap={{ scale: 0.97 }}
-            className="rounded-full bg-ink px-4 py-2 text-sm text-ivory disabled:opacity-40"
+            className="btn"
             disabled={index === property.rooms.length - 1}
             onClick={() => goTo(index + 1)}
           >
@@ -84,18 +87,11 @@ export function VirtualTour({ property }: { property: Property }) {
               onClick={() => goTo(roomIndex)}
               className={
                 roomIndex === index
-                  ? "relative rounded-full px-3 py-1 text-sm"
-                  : "rounded-full border border-line px-3 py-1 text-sm text-ink/70"
+                  ? "text-sm text-ink underline decoration-gold underline-offset-4"
+                  : "text-sm text-ink/60 hover:text-ink"
               }
             >
-              {roomIndex === index ? (
-                <motion.span
-                  layoutId="room-pill"
-                  className="absolute inset-0 rounded-full bg-gold/30"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                />
-              ) : null}
-              <span className="relative">{item.name}</span>
+              {item.name}
             </button>
           </li>
         ))}
