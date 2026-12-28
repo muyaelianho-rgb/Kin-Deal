@@ -49,6 +49,19 @@ test("filtre les hôtels, bureaux et restaurants", () => {
   assert.equal(filterProperties(properties, { ...empty, category: "restaurant" })[0]?.id, "restaurant-matonge");
 });
 
+test("les hôtels et restaurants restent hors vente et location", () => {
+  const sales = filterProperties(properties, { ...empty, deal: "vente" });
+  const rents = filterProperties(properties, { ...empty, deal: "location" });
+  const visits = filterProperties(properties, { ...empty, deal: "visite" });
+  assert.equal(sales.some((property) => property.category === "hotel" || property.category === "restaurant"), false);
+  assert.equal(rents.some((property) => property.category === "hotel" || property.category === "restaurant"), false);
+  assert.deepEqual(
+    visits.map((property) => property.id),
+    ["hotel-fleuve", "restaurant-matonge"],
+  );
+  assert.equal(visits.every((property) => property.deal === "visite" && property.price === 0), true);
+});
+
 test("garde les biens dans le rayon et les trie du plus proche", () => {
   const gombe = communes.find((commune) => commune.name === "Gombe");
   assert.ok(gombe);

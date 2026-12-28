@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     default: "Kin Deal",
     template: "%s · Kin Deal",
   },
-  description: "Voyez-le. Sécurisez-le. Logements, hôtels, bureaux et restaurants à Kinshasa.",
+  description: "Voyez-le. Sécurisez-le. Logements et bureaux à Kinshasa. Hôtels et restaurants en visite, avec l’itinéraire.",
   applicationName: "Kin Deal",
   appleWebApp: {
     capable: true,

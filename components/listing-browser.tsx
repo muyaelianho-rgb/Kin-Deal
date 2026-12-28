@@ -84,7 +84,7 @@ export function ListingBrowser({ initial }: { initial: ListingQuery }) {
         ))}
       </div>
       <p className="mt-6 text-sm text-ink/60">
-        {results.length} bien{results.length > 1 ? "s" : ""}
+        {results.length} résultat{results.length > 1 ? "s" : ""}
       </p>
       <AnimatePresence mode="wait">
         {results.length === 0 ? (
@@ -95,7 +95,7 @@ export function ListingBrowser({ initial }: { initial: ListingQuery }) {
             exit={{ opacity: 0 }}
             className="mt-8 font-serif text-3xl"
           >
-            Aucun bien pour cette recherche.
+            Aucun résultat pour cette recherche.
           </motion.p>
         ) : (
           <motion.div layout className="mt-6 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">

@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { PropertyPhoto } from "@/components/property-photo";
+import { isVisitPlace } from "@/lib/format";
 import type { Property } from "@/lib/types";
 
 export function VirtualTour({ property }: { property: Property }) {
@@ -21,7 +22,9 @@ export function VirtualTour({ property }: { property: Property }) {
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-gold">Visite virtuelle</p>
-          <h2 className="mt-2 font-serif text-4xl">Parcourir les pièces</h2>
+          <h2 className="mt-2 font-serif text-4xl">
+            {isVisitPlace(property.category) ? "Parcourir les espaces" : "Parcourir les pièces"}
+          </h2>
         </div>
         <p className="text-sm text-ink/60">
           {index + 1} / {property.rooms.length}

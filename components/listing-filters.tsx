@@ -110,6 +110,7 @@ export function ListingFilters({
           <option value="tous">Tout</option>
           <option value="location">Location</option>
           <option value="vente">Vente</option>
+          <option value="visite">Visite</option>
         </select>
       </label>
       <label className="block text-sm">

@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "./db";
+import { isVisitPlace } from "./format";
 import type { ListingInput } from "./listing-input";
 import { safeStoredPhoto } from "./photo";
-import type { Property, PropertyCategory } from "./types";
+import type { DealType, Property, PropertyCategory } from "./types";
 
 type ListingRow = {
   id: string;
   owner_id: string;
   title: string;
-  deal: "vente" | "location";
+  deal: string;
   category: PropertyCategory;
   price: number;
   commune: string;
@@ -88,13 +89,20 @@ export async function deleteListing(id: string, ownerId: string, admin: boolean)
   return rows.length > 0;
 }
 
+function storedDeal(category: PropertyCategory, deal: string): DealType {
+  if (isVisitPlace(category)) return "visite";
+  if (deal === "vente" || deal === "location") return deal;
+  return "location";
+}
+
 function toProperty(row: ListingRow | (ListingInput & { id: string; owner_id: string })): Property {
+  const visit = isVisitPlace(row.category);
   return {
     id: row.id,
     title: row.title,
-    deal: row.deal,
+    deal: storedDeal(row.category, row.deal),
     category: row.category,
-    price: Number(row.price),
+    price: visit ? 0 : Number(row.price),
     commune: row.commune,
     quartier: row.quartier,
     address: row.address,

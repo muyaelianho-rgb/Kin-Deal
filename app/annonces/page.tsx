@@ -29,7 +29,7 @@ export default async function AnnoncesPage({
       <p className="text-xs uppercase tracking-[0.18em] text-gold">Kinshasa</p>
       <h1 className="mt-3 font-serif text-5xl">Annonces</h1>
       <p className="mt-3 max-w-xl text-ink/70">
-        Logements, terrains, hôtels, bureaux et restaurants, par commune, quartier et proximité.
+        Logements, terrains et bureaux, par commune, quartier et proximité. Hôtels et restaurants pour la visite et l’itinéraire.
       </p>
       <div className="mt-8">
         <Suspense>

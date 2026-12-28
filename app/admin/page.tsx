@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { readAccount } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { isVisitPlace } from "@/lib/format";
+import type { PropertyCategory } from "@/lib/types";
 
 export const metadata = { title: "Administration" };
 export const dynamic = "force-dynamic";
@@ -31,7 +33,9 @@ export default async function AdminPage() {
   const users = await sql<{ email: string; name: string; role: string }>(
     "select email, name, role from users order by created_at desc",
   );
-  const listings = await sql<{ title: string; price: number }>("select title, price from listings order by created_at desc");
+  const listings = await sql<{ title: string; price: number; category: PropertyCategory }>(
+    "select title, price, category from listings order by created_at desc",
+  );
 
   return (
     <div>
@@ -55,7 +59,7 @@ export default async function AdminPage() {
           <ul className="mt-4 space-y-2">
             {listings.map((listing) => (
               <li key={listing.title} className="rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
-                {listing.title} · {listing.price} USD
+                {listing.title} · {isVisitPlace(listing.category) ? "Visite" : `${listing.price} USD`}
               </li>
             ))}
           </ul>

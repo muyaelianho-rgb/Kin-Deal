@@ -1,4 +1,4 @@
-export type DealType = "vente" | "location";
+export type DealType = "vente" | "location" | "visite";
 
 export type PropertyCategory =
   | "appartement"
