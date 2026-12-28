@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Fraunces, Source_Sans_3 } from "next/font/google";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { MotionProvider } from "@/components/motion-provider";
@@ -8,7 +8,7 @@ import { ServiceWorker } from "@/components/service-worker";
 import { StoreHydrate } from "@/components/store-hydrate";
 import "./globals.css";
 
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
+const source = Source_Sans_3({ subsets: ["latin"], variable: "--font-source" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 
 export const metadata: Metadata = {
@@ -40,13 +40,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${outfit.variable} ${fraunces.variable}`}>
+    <html lang="fr" className={`${source.variable} ${fraunces.variable}`}>
       <body>
         <MotionProvider>
           <ServiceWorker />
           <StoreHydrate />
           <Header />
-          <main className="mx-auto max-w-6xl px-5 py-10">
+          <main className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
             <PageTransition>{children}</PageTransition>
           </main>
           <Footer />

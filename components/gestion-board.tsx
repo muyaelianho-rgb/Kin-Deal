@@ -66,9 +66,9 @@ export function GestionBoard() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-      <section className="rounded-3xl border border-line bg-paper p-6">
+      <section className="border-t border-ink/15 pt-5">
         <p className="mb-4 text-sm text-ink/60">Bail suivi sur votre compte.</p>
-        <p className="text-xs uppercase tracking-[0.18em] text-gold">
+        <p className="text-sm text-ink/55">
           {lease.quartier}, {lease.commune}
         </p>
         <h2 className="mt-2 font-serif text-4xl">
@@ -90,7 +90,7 @@ export function GestionBoard() {
           </div>
         </dl>
       </section>
-      <section className="rounded-3xl border border-line bg-paper p-6">
+      <section className="border-t border-ink/15 pt-5">
         <h2 className="font-serif text-3xl">Demande au bailleur</h2>
         <form onSubmit={(event) => void submit(event)} className="mt-4">
           <label className="block text-sm">
@@ -101,10 +101,10 @@ export function GestionBoard() {
               required
               rows={4}
               placeholder="Fuite, accès, état des lieux…"
-              className="w-full rounded-2xl border border-line bg-ivory px-3 py-2 outline-none focus:border-ink"
+              className="field"
             />
           </label>
-          <button type="submit" className="mt-3 rounded-full bg-ink px-4 py-2 text-sm text-ivory">
+          <button type="submit" className="btn mt-3">
             Envoyer
           </button>
         </form>
@@ -113,7 +113,7 @@ export function GestionBoard() {
             <li className="text-sm text-ink/60">Aucune demande pour ce bail.</li>
           ) : (
             propertyRequests.map((request) => (
-              <li key={request.id} className="rounded-2xl border border-line px-4 py-3 text-sm">
+              <li key={request.id} className="border-b border-line py-3 text-sm">
                 <p>{request.message}</p>
                 <p className="mt-1 text-ink/50">{formatDate(request.createdAt)}</p>
               </li>

@@ -53,7 +53,7 @@ export function InstallButton() {
         type="button"
         whileTap={{ scale: 0.97 }}
         onClick={install}
-        className="rounded-full bg-ink px-4 py-2 text-sm text-ivory transition hover:bg-ink/90"
+        className="btn-quiet"
       >
         Installer
       </motion.button>
@@ -70,7 +70,7 @@ export function InstallButton() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.98 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-md rounded-2xl bg-paper p-6 text-ink shadow-xl"
+              className="w-full max-w-md border border-line bg-paper p-6 text-ink"
             >
               <p className="font-serif text-2xl">Installer Kin Deal</p>
               <p className="mt-3 text-sm leading-6 text-ink/80">
@@ -78,7 +78,7 @@ export function InstallButton() {
                 touchez Partager, puis « Sur l’écran d’accueil ». L’application s’ouvre ensuite comme une app, sans
                 passer par une boutique.
               </p>
-              <button type="button" onClick={() => setHelpOpen(false)} className="mt-5 rounded-full bg-ink px-4 py-2 text-sm text-ivory">
+              <button type="button" onClick={() => setHelpOpen(false)} className="btn mt-5">
                 Compris
               </button>
             </motion.div>

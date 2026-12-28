@@ -239,7 +239,7 @@ export const properties: Property[] = [
     beds: 0,
     baths: 0,
     area: 0,
-    photo: kitchen,
+    photo: living,
     description:
       "Restaurant sur rue passante, à visiter avant de s’y rendre. La salle, la cuisine et la terrasse se parcourent, puis l’itinéraire mène à l’adresse.",
     rooms: [

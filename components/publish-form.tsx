@@ -137,15 +137,15 @@ export function PublishForm() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-      <form onSubmit={(event) => void submit(event)} className="rounded-3xl border border-line bg-paper p-6">
+      <form onSubmit={(event) => void submit(event)} className="border-t border-ink/15 pt-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm sm:col-span-2">
             <span className="mb-1 block text-ink/60">Titre</span>
-            <input value={title} onChange={(event) => setTitle(event.target.value)} required className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
+            <input value={title} onChange={(event) => setTitle(event.target.value)} required className="field" />
           </label>
           <label className="block text-sm">
             <span className="mb-1 block text-ink/60">Catégorie</span>
-            <select value={category} onChange={(event) => changeCategory(event.target.value as PropertyCategory)} className="w-full rounded-xl border border-line bg-ivory px-3 py-2">
+            <select value={category} onChange={(event) => changeCategory(event.target.value as PropertyCategory)} className="field">
               {categories.map((item) => (
                 <option key={item} value={item}>
                   {categoryLabel(item)}
@@ -157,24 +157,24 @@ export function PublishForm() {
             <>
               <label className="block text-sm">
                 <span className="mb-1 block text-ink/60">Transaction</span>
-                <select value={deal} onChange={(event) => setDeal(event.target.value as DealType)} className="w-full rounded-xl border border-line bg-ivory px-3 py-2">
+                <select value={deal} onChange={(event) => setDeal(event.target.value as DealType)} className="field">
                   <option value="location">Location</option>
                   <option value="vente">Vente</option>
                 </select>
               </label>
               <label className="block text-sm">
                 <span className="mb-1 block text-ink/60">Prix en USD</span>
-                <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" required className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
+                <input value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" required className="field" />
               </label>
               <label className="block text-sm">
                 <span className="mb-1 block text-ink/60">Surface en m²</span>
-                <input value={area} onChange={(event) => setArea(event.target.value)} inputMode="decimal" required className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
+                <input value={area} onChange={(event) => setArea(event.target.value)} inputMode="decimal" required className="field" />
               </label>
             </>
           )}
           <label className="block text-sm">
             <span className="mb-1 block text-ink/60">Commune</span>
-            <select value={commune} onChange={(event) => changeCommune(event.target.value)} className="w-full rounded-xl border border-line bg-ivory px-3 py-2">
+            <select value={commune} onChange={(event) => changeCommune(event.target.value)} className="field">
               {districts.map((district) => (
                 <optgroup key={district} label={district}>
                   {communes
@@ -190,7 +190,7 @@ export function PublishForm() {
           </label>
           <label className="block text-sm">
             <span className="mb-1 block text-ink/60">Quartier</span>
-            <select value={quartier} onChange={(event) => setQuartier(event.target.value)} className="w-full rounded-xl border border-line bg-ivory px-3 py-2">
+            <select value={quartier} onChange={(event) => setQuartier(event.target.value)} className="field">
               {quartiers.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -205,24 +205,24 @@ export function PublishForm() {
               onChange={(event) => setAddress(event.target.value)}
               placeholder="Numéro, avenue, repère"
               required
-              className="w-full rounded-xl border border-line bg-ivory px-3 py-2"
+              className="field"
             />
           </label>
           {!visit && showsRooms(category) ? (
             <label className="block text-sm">
               <span className="mb-1 block text-ink/60">Chambres</span>
-              <input value={beds} onChange={(event) => setBeds(event.target.value)} inputMode="numeric" className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
+              <input value={beds} onChange={(event) => setBeds(event.target.value)} inputMode="numeric" className="field" />
             </label>
           ) : null}
           {visit || category === "terrain" ? null : (
             <label className="block text-sm">
               <span className="mb-1 block text-ink/60">Salles d’eau</span>
-              <input value={baths} onChange={(event) => setBaths(event.target.value)} inputMode="numeric" className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
+              <input value={baths} onChange={(event) => setBaths(event.target.value)} inputMode="numeric" className="field" />
             </label>
           )}
           <label className="block text-sm sm:col-span-2">
             <span className="mb-1 block text-ink/60">Description</span>
-            <textarea value={description} onChange={(event) => setDescription(event.target.value)} required rows={4} className="w-full rounded-2xl border border-line bg-ivory px-3 py-2" />
+            <textarea value={description} onChange={(event) => setDescription(event.target.value)} required rows={4} className="field" />
           </label>
           <fieldset className="sm:col-span-2">
             <legend className="mb-2 text-sm text-ink/60">Photo</legend>
@@ -235,7 +235,7 @@ export function PublishForm() {
                     setFile(null);
                     setPhoto(item.src);
                   }}
-                  className={!file && photo === item.src ? "rounded-full bg-ink px-3 py-1 text-sm text-ivory" : "rounded-full border border-line px-3 py-1 text-sm"}
+                  className={!file && photo === item.src ? "btn" : "btn-quiet"}
                 >
                   {item.label}
                 </button>
@@ -263,7 +263,7 @@ export function PublishForm() {
             </Link>
           </p>
         ) : null}
-        <button type="submit" className="mt-5 rounded-full bg-ink px-5 py-2.5 text-sm text-ivory">
+        <button type="submit" className="btn mt-5">
           {visit ? "Publier la visite" : "Publier l’annonce"}
         </button>
       </form>
@@ -275,7 +275,7 @@ export function PublishForm() {
         ) : (
           <ul className="mt-6 space-y-4">
             {mine.map((property) => (
-              <li key={property.id} className="rounded-2xl border border-line bg-paper px-4 py-3">
+              <li key={property.id} className="border-b border-line py-3">
                 <Link href={`/annonces/${property.id}`} className="font-serif text-2xl">
                   {property.title}
                 </Link>

@@ -18,5 +18,5 @@ const initial: ListingQuery = {
 
 export function HomeSearch() {
   const [query, setQuery] = useState(initial);
-  return <ListingFilters query={query} onChange={setQuery} submitLabel="Voir les annonces" />;
+  return <ListingFilters query={query} onChange={setQuery} submitLabel="Voir les annonces" compact />;
 }

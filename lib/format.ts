@@ -8,7 +8,7 @@ const longDate = new Intl.DateTimeFormat("fr-FR", {
 });
 
 export function formatMoney(amount: number, deal: Exclude<DealType, "visite">): string {
-  const value = `${money.format(amount)} USD`;
+  const value = `${money.format(amount).replace(/[\u202f\u00a0]/g, " ")} USD`;
   switch (deal) {
     case "location":
       return `${value} / mois`;

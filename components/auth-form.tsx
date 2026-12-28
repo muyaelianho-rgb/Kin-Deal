@@ -28,16 +28,16 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="max-w-md rounded-3xl border border-line bg-paper p-6">
+    <form onSubmit={(event) => void submit(event)} className="max-w-md border-t border-ink/15 pt-5">
       {mode === "register" ? (
         <label className="block text-sm">
           <span className="mb-1 block text-ink/60">Nom</span>
-          <input value={name} onChange={(event) => setName(event.target.value)} required className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
+          <input value={name} onChange={(event) => setName(event.target.value)} required className="field" />
         </label>
       ) : null}
       <label className={`block text-sm ${mode === "register" ? "mt-4" : ""}`}>
         <span className="mb-1 block text-ink/60">E-mail</span>
-        <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full rounded-xl border border-line bg-ivory px-3 py-2" />
+        <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="field" />
       </label>
       <label className="mt-4 block text-sm">
         <span className="mb-1 block text-ink/60">Mot de passe</span>
@@ -47,11 +47,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           onChange={(event) => setPassword(event.target.value)}
           required
           minLength={mode === "register" ? 10 : 1}
-          className="w-full rounded-xl border border-line bg-ivory px-3 py-2"
+          className="field"
         />
       </label>
       {error ? <p className="mt-3 text-sm">{error}</p> : null}
-      <button type="submit" className="mt-5 rounded-full bg-ink px-5 py-2.5 text-sm text-ivory">
+      <button type="submit" className="btn mt-5">
         {mode === "login" ? "Se connecter" : "Créer le compte"}
       </button>
       <p className="mt-4 text-sm text-ink/70">

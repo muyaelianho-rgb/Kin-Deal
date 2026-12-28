@@ -89,8 +89,8 @@ test("Kinshasa compte 24 communes et leurs quartiers", () => {
 });
 
 test("formate le loyer et le prix de vente", () => {
-  assert.match(formatMoney(2800, "location"), /2[\s\u202f]?800 USD \/ mois/);
-  assert.equal(formatMoney(320000, "vente").includes("/ mois"), false);
+  assert.equal(formatMoney(2800, "location"), "2 800 USD / mois");
+  assert.equal(formatMoney(485000, "vente"), "485 000 USD");
 });
 
 test("échéance du mois suivant si le jour est passé", () => {

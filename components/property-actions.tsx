@@ -66,7 +66,7 @@ export function PropertyActions({ property }: { property: Property }) {
             tourIds: tour ? space.tourIds.filter((id) => id !== property.id) : [...space.tourIds, property.id],
           })
         }
-        className="rounded-full bg-ink px-4 py-2 text-sm text-ivory"
+        className="btn"
       >
         {tour ? "Visite enregistrée" : "Enregistrer la visite"}
       </button>
@@ -79,7 +79,7 @@ export function PropertyActions({ property }: { property: Property }) {
               savedIds: saved ? space.savedIds.filter((id) => id !== property.id) : [...space.savedIds, property.id],
             })
           }
-          className="rounded-full border border-line px-4 py-2 text-sm"
+          className="btn-quiet"
         >
           {saved ? "Bien gardé" : "Garder ce bien"}
         </button>
@@ -88,7 +88,7 @@ export function PropertyActions({ property }: { property: Property }) {
         <button
           type="button"
           onClick={() => void save({ ...space, leaseId: lease ? null : property.id })}
-          className="rounded-full border border-line px-4 py-2 text-sm"
+          className="btn-quiet"
         >
           {lease ? "Bail suivi" : "Suivre ce bail"}
         </button>
