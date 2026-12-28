@@ -9,7 +9,7 @@ export function Footer() {
           </p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/soclex-lab.png" alt="SocleX Lab" className="h-11 w-auto max-w-full self-start object-contain" />
+        <img src="/brand/soclex-lab.png" alt="SocleX Lab" className="h-7 w-auto max-w-full self-start object-contain" />
       </div>
     </footer>
   );
