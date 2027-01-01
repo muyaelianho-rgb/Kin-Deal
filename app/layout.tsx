@@ -18,6 +18,16 @@ export const metadata: Metadata = {
   },
   description: "Voyez-le. Sécurisez-le. Logements et bureaux à Kinshasa. Hôtels et restaurants en visite, avec l’itinéraire.",
   applicationName: "Kin Deal",
+  openGraph: {
+    title: "Kin Deal",
+    description: "Voyez-le. Sécurisez-le. Logements et bureaux à Kinshasa. Hôtels et restaurants en visite, avec l’itinéraire.",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, type: "image/jpeg" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kin Deal",
+    images: ["/og.jpg"],
+  },
   appleWebApp: {
     capable: true,
     title: "Kin Deal",
