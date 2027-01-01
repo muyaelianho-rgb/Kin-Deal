@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isLocalHost, safeHost } from "@/lib/site-url";
 
 const MAX_BODY = 500_000;
 const BLOCKED = [/^\/\.env/i, /^\/\.git/i, /^\/package(-lock)?\.json$/i, /^\/migrations(\/|$)/i, /^\/scripts(\/|$)/i];
@@ -13,9 +14,8 @@ export function proxy(request: NextRequest) {
   if (length > MAX_BODY) return new NextResponse("Corps trop volumineux.", { status: 413 });
 
   const forwarded = request.headers.get("x-forwarded-proto");
-  const host = request.headers.get("host") ?? "";
-  const local = host.startsWith("localhost") || host.startsWith("127.0.0.1") || host.startsWith("[::1]");
-  if (forwarded === "http" && host && !local) {
+  const host = safeHost(request.headers.get("x-forwarded-host")) || safeHost(request.headers.get("host"));
+  if (forwarded === "http" && host && !isLocalHost(host)) {
     const url = request.nextUrl.clone();
     url.protocol = "https:";
     url.host = host;

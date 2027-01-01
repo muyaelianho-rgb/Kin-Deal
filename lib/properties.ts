@@ -198,7 +198,7 @@ export const properties: Property[] = [
     description:
       "Hôtel face au fleuve, à visiter avant de s’y rendre. La réception ouvre sur un salon, et les chambres se parcourent pièce par pièce.",
     rooms: [
-      { id: "facade", name: "Façade", note: "Entrée gardée, enseigne discrète.", photo: apartment },
+      { id: "facade", name: "Façade", note: "Entrée gardée, enseigne discrète.", photo: villa },
       { id: "salon", name: "Salon", note: "Réception et salon des clients.", photo: living },
       { id: "suite", name: "Chambre", note: "Chambre type, salle d’eau attenante.", photo: suite },
     ],

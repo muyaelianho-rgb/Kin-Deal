@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { csrfOk } from "../lib/csrf.ts";
+import { csrfCookie, csrfOk } from "../lib/csrf.ts";
 import { resetLinkOpen } from "../lib/reset-link.ts";
 import { hashPassword, passwordProblem, verifyPassword } from "../lib/password.ts";
 import { photoFromBytes, safeStoredPhoto } from "../lib/photo.ts";
+import { headerOrigin, requestOrigin } from "../lib/site-url.ts";
 
 test("le mot de passe est haché et se vérifie", async () => {
   const stored = await hashPassword("phrase-secrete");
@@ -32,6 +33,28 @@ test("le jeton de formulaire doit correspondre au cookie", () => {
   });
   assert.equal(csrfOk(ok), true);
   assert.equal(csrfOk(bad), false);
+});
+
+test("l’origine publique suit l’hôte transmis par le proxy", () => {
+  const request = new Request("http://internal.local/api/auth/login", {
+    headers: {
+      host: "internal.local",
+      "x-forwarded-host": "kin-deal.example",
+      "x-forwarded-proto": "https",
+    },
+  });
+  assert.equal(requestOrigin(request), "https://kin-deal.example");
+  assert.equal(csrfCookie("a".repeat(32), true).includes("Secure"), true);
+  assert.equal(csrfCookie("a".repeat(32), false).includes("Secure"), false);
+  assert.equal(
+    headerOrigin({
+      get(name: string) {
+        if (name === "host") return "127.0.0.1:3020";
+        return null;
+      },
+    }),
+    "http://127.0.0.1:3020",
+  );
 });
 
 test("un lien de réinitialisation expire et ne sert qu’une fois", () => {

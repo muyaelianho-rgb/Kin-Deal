@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { recordEvent } from "./audit";
 import { sql } from "./db";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
+import { requestHost, requestIsHttps } from "./site-url";
 
 export type Account = {
   id: string;
@@ -37,7 +38,7 @@ export function rejectCrossSite(request: Request): Response | null {
     return Response.json({ error: "Requête refusée." }, { status: 403 });
   }
   const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
+  const host = requestHost(request);
   if (origin && host) {
     try {
       if (new URL(origin).host !== host) {
@@ -146,12 +147,12 @@ export async function destroySession(request: Request): Promise<void> {
   await sql("delete from sessions where token_hash = $1", [hashToken(token)]);
 }
 
-export function sessionCookie(token: string): string {
-  return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MS / 1000}${secureFlag()}`;
+export function sessionCookie(token: string, request: Request): string {
+  return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MS / 1000}${secureFlag(request)}`;
 }
 
-export function clearSessionCookie(): string {
-  return `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureFlag()}`;
+export function clearSessionCookie(request: Request): string {
+  return `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureFlag(request)}`;
 }
 
 export function publicAccount(account: Account) {
@@ -181,6 +182,6 @@ function readCookie(header: string | null): string | null {
   return null;
 }
 
-function secureFlag(): string {
-  return process.env.NODE_ENV === "production" ? "; Secure" : "";
+function secureFlag(request: Request): string {
+  return requestIsHttps(request) ? "; Secure" : "";
 }

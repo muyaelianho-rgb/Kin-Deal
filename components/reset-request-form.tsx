@@ -15,13 +15,21 @@ export function ResetRequestForm() {
       headers: await csrfHeaders({ "content-type": "application/json" }),
       body: JSON.stringify({ email }),
     });
-    const body = (await response.json().catch(() => null)) as { error?: string; resetPath?: string } | null;
+    const body = (await response.json().catch(() => null)) as {
+      error?: string;
+      resetPath?: string;
+      mailReady?: boolean;
+    } | null;
     if (!response.ok) {
       setMessage(body?.error ?? "La demande a été refusée.");
       setLocalPath("");
       return;
     }
-    setMessage("Si un compte existe, un lien valable 30 minutes a été préparé.");
+    setMessage(
+      body?.mailReady === false
+        ? "L’envoi du lien n’est pas encore disponible. Réessayez plus tard."
+        : "Si un compte existe, un lien valable 30 minutes a été envoyé.",
+    );
     setLocalPath(body?.resetPath ?? "");
   }
 

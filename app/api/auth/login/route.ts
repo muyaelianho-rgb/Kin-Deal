@@ -11,6 +11,6 @@ export async function POST(request: Request) {
   const token = await createSession(result.id);
   return Response.json(
     { user: publicAccount(result) },
-    { headers: { "set-cookie": sessionCookie(token), "cache-control": "private, no-store" } },
+    { headers: { "set-cookie": sessionCookie(token, request), "cache-control": "private, no-store" } },
   );
 }
