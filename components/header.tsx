@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { InstallButton } from "@/components/install-button";
 import { Mark } from "@/components/mark";
 
@@ -16,20 +16,28 @@ const links = [
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/account", { credentials: "same-origin" })
+      .then((response) => response.json())
+      .then((body: { user?: unknown }) => setSignedIn(Boolean(body.user)))
+      .catch(() => setSignedIn(false));
+  }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-ivory/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-ivory/95">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <Link href="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
           <Mark className="h-9 w-8" />
           <span className="text-lg tracking-tight">Kin Deal</span>
         </Link>
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-7 md:flex">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`relative ${pathname.startsWith(link.href) ? "text-ink" : "text-ink/60 hover:text-ink"}`}
+              className={`relative ${pathname.startsWith(link.href) ? "text-ink" : "text-ink/55 hover:text-ink"}`}
             >
               {link.label}
               {pathname.startsWith(link.href) ? (
@@ -41,11 +49,14 @@ export function Header() {
               ) : null}
             </Link>
           ))}
+          <Link href={signedIn ? "/compte" : "/connexion"} className="text-ink/70 hover:text-ink">
+            {signedIn ? "Compte" : "Connexion"}
+          </Link>
           <InstallButton />
         </nav>
         <button
           type="button"
-          className="rounded-full border border-line px-3 py-1.5 text-sm md:hidden"
+          className="border border-line px-3 py-1.5 text-sm md:hidden"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
         >
@@ -67,6 +78,9 @@ export function Header() {
                   {link.label}
                 </Link>
               ))}
+              <Link href={signedIn ? "/compte" : "/connexion"} onClick={() => setOpen(false)} className="text-lg">
+                {signedIn ? "Compte" : "Connexion"}
+              </Link>
               <InstallButton />
             </div>
           </motion.nav>

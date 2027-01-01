@@ -1,55 +1,85 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { formatDate, formatMoney, nextDueDate } from "@/lib/format";
+import { postJson } from "@/lib/client-api";
 import { getProperty } from "@/lib/properties";
-import { commitState, getServerSnapshot, getSnapshot, subscribe } from "@/lib/store";
 import type { MaintenanceRequest } from "@/lib/types";
 
-const DEMO_ID = "villa-palmiers";
 const DUE_DAY = 5;
 
-export function GestionBoard() {
-  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const [message, setMessage] = useState("");
-  const followed = state.leaseId ? getProperty(state.leaseId) : undefined;
-  const rental = followed?.deal === "location" ? followed : undefined;
-  const lease = rental ?? getProperty(DEMO_ID);
-  const usingDemo = !rental;
+type Account = {
+  user: { name: string } | null;
+  leaseId: string | null;
+  requests: MaintenanceRequest[];
+};
 
-  if (!lease) return null;
+export function GestionBoard() {
+  const [account, setAccount] = useState<Account | null>(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function reload() {
+    const body = (await fetch("/api/account", { credentials: "same-origin" }).then((response) => response.json())) as Account;
+    setAccount(body);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/account", { credentials: "same-origin" })
+      .then((response) => response.json() as Promise<Account>)
+      .then((body) => {
+        if (!cancelled) setAccount(body);
+      })
+      .catch(() => {
+        if (!cancelled) setAccount({ user: null, leaseId: null, requests: [] });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!account) return <p className="text-sm text-ink/55">Chargement…</p>;
+  if (!account.user) {
+    return (
+      <p className="text-ink/70">
+        <Link href="/connexion" className="underline decoration-gold underline-offset-4">Connectez-vous</Link>
+        {" "}pour suivre un bail.
+      </p>
+    );
+  }
+
+  const lease = account.leaseId ? getProperty(account.leaseId) : undefined;
+  if (!lease || lease.deal !== "location") {
+    return <p className="text-ink/70">Ouvrez une location et choisissez « Suivre ce bail ».</p>;
+  }
 
   const due = nextDueDate(DUE_DAY);
-  const propertyRequests = state.requests.filter((request) => request.propertyId === lease.id);
+  const propertyRequests = account.requests.filter((request) => request.propertyId === lease.id);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const text = message.trim();
-    if (!text || !lease) return;
-    const request: MaintenanceRequest = {
-      id: crypto.randomUUID(),
+    if (!lease) return;
+    const response = await postJson("/api/requests", {
       propertyId: lease.id,
-      message: text,
-      createdAt: new Date().toISOString(),
-    };
-    commitState({ ...state, requests: [request, ...state.requests] });
+      message,
+      price: lease.price,
+    });
+    if (!response.ok) {
+      const body = (await response.json().catch(() => ({}))) as { error?: string };
+      setError(body.error ?? "La demande n’a pas été enregistrée.");
+      return;
+    }
     setMessage("");
+    setError("");
+    await reload();
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-      <section className="rounded-3xl border border-line bg-paper p-6">
-        {usingDemo ? (
-          <p className="mb-4 rounded-2xl bg-gold/20 px-4 py-3 text-sm">
-            Exemple de bail, enregistré sur cet appareil. Ouvrez une location et choisissez « Suivre ce bail » pour le
-            remplacer.
-          </p>
-        ) : (
-          <p className="mb-4 text-sm text-ink/60">Bail suivi sur cet appareil.</p>
-        )}
-        <p className="text-xs uppercase tracking-[0.18em] text-gold">{lease.neighborhood}</p>
+    <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
+      <section className="border-t border-line pt-6">
+        <p className="text-sm text-ink/55">{lease.neighborhood}</p>
         <h2 className="mt-2 font-serif text-4xl">
           <Link href={`/annonces/${lease.id}`}>{lease.title}</Link>
         </h2>
@@ -69,7 +99,7 @@ export function GestionBoard() {
           </div>
         </dl>
       </section>
-      <section className="rounded-3xl border border-line bg-paper p-6">
+      <section className="border-t border-line pt-6">
         <h2 className="font-serif text-3xl">Demande au bailleur</h2>
         <form onSubmit={submit} className="mt-4">
           <label className="block text-sm">
@@ -78,12 +108,15 @@ export function GestionBoard() {
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               required
+              minLength={3}
+              maxLength={500}
               rows={4}
               placeholder="Fuite, accès, état des lieux…"
-              className="w-full rounded-2xl border border-line bg-ivory px-3 py-2 outline-none focus:border-ink"
+              className="w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-ink"
             />
           </label>
-          <button type="submit" className="mt-3 rounded-full bg-ink px-4 py-2 text-sm text-ivory">
+          {error ? <p className="mt-2 text-sm text-red-800">{error}</p> : null}
+          <button type="submit" className="mt-3 bg-ink px-4 py-2 text-sm text-ivory">
             Envoyer
           </button>
         </form>
@@ -91,20 +124,12 @@ export function GestionBoard() {
           {propertyRequests.length === 0 ? (
             <li className="text-sm text-ink/60">Aucune demande pour ce bail.</li>
           ) : (
-            <AnimatePresence initial={false}>
-              {propertyRequests.map((request) => (
-                <motion.li
-                  key={request.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="rounded-2xl border border-line px-4 py-3 text-sm"
-                >
-                  <p>{request.message}</p>
-                  <p className="mt-1 text-ink/50">{formatDate(request.createdAt)}</p>
-                </motion.li>
-              ))}
-            </AnimatePresence>
+            propertyRequests.map((request) => (
+              <li key={request.id} className="border-b border-line py-3 text-sm">
+                <p>{request.message}</p>
+                <p className="mt-1 text-ink/50">{formatDate(request.createdAt)}</p>
+              </li>
+            ))
           )}
         </ul>
       </section>

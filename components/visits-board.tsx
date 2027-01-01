@@ -1,23 +1,60 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
+import { postJson } from "@/lib/client-api";
 import { getProperty } from "@/lib/properties";
-import { commitState, getServerSnapshot, getSnapshot, subscribe } from "@/lib/store";
 import type { Property } from "@/lib/types";
+
+type Account = {
+  user: { name: string } | null;
+  savedIds: string[];
+  tourIds: string[];
+};
 
 function listed(ids: string[]): Property[] {
   return ids.map(getProperty).filter((property): property is Property => Boolean(property));
 }
 
 export function VisitsBoard() {
-  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const tours = listed(state.tourIds);
-  const saved = listed(state.savedIds);
+  const [account, setAccount] = useState<Account | null>(null);
 
-  function removeTour(id: string) {
-    commitState({ ...state, tourIds: state.tourIds.filter((tourId) => tourId !== id) });
+  async function reload() {
+    const body = (await fetch("/api/account", { credentials: "same-origin" }).then((response) => response.json())) as Account;
+    setAccount(body);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/account", { credentials: "same-origin" })
+      .then((response) => response.json() as Promise<Account>)
+      .then((body) => {
+        if (!cancelled) setAccount(body);
+      })
+      .catch(() => {
+        if (!cancelled) setAccount({ user: null, savedIds: [], tourIds: [] });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!account) return <p className="text-sm text-ink/55">Chargement…</p>;
+  if (!account.user) {
+    return (
+      <p className="text-ink/70">
+        <Link href="/connexion" className="underline decoration-gold underline-offset-4">Connectez-vous</Link>
+        {" "}pour retrouver vos visites.
+      </p>
+    );
+  }
+
+  const tours = listed(account.tourIds);
+  const saved = listed(account.savedIds);
+
+  async function removeTour(id: string) {
+    await postJson("/api/saved", { propertyId: id, kind: "tour", active: false });
+    await reload();
   }
 
   return (
@@ -25,36 +62,24 @@ export function VisitsBoard() {
       <section>
         <h2 className="font-serif text-3xl">Visites enregistrées</h2>
         {tours.length === 0 ? (
-          <p className="mt-4 max-w-xl text-ink/70">
-            Aucune visite pour l’instant. Ouvrez une annonce et enregistrez la visite virtuelle : elle reste sur cet
-            appareil.
-          </p>
+          <p className="mt-4 max-w-xl text-ink/70">Aucune visite pour l’instant. Ouvrez une annonce et enregistrez la visite.</p>
         ) : (
           <ul className="mt-6 divide-y divide-line border-y border-line">
-            <AnimatePresence initial={false}>
-              {tours.map((property) => (
-                <motion.li
-                  key={property.id}
-                  layout
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="flex flex-wrap items-center justify-between gap-3 overflow-hidden py-4"
-                >
-                  <div>
-                    <Link href={`/annonces/${property.id}`} className="font-serif text-2xl">
-                      {property.title}
-                    </Link>
-                    <p className="text-sm text-ink/60">
-                      {property.neighborhood} · {property.rooms.length} pièces
-                    </p>
-                  </div>
-                  <button type="button" onClick={() => removeTour(property.id)} className="text-sm text-ink/60">
-                    Retirer
-                  </button>
-                </motion.li>
-              ))}
-            </AnimatePresence>
+            {tours.map((property) => (
+              <li key={property.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div>
+                  <Link href={`/annonces/${property.id}`} className="font-serif text-2xl">
+                    {property.title}
+                  </Link>
+                  <p className="text-sm text-ink/60">
+                    {property.neighborhood} · {property.rooms.length} pièces
+                  </p>
+                </div>
+                <button type="button" onClick={() => removeTour(property.id)} className="text-sm text-ink/60">
+                  Retirer
+                </button>
+              </li>
+            ))}
           </ul>
         )}
       </section>

@@ -25,7 +25,7 @@ export function ListingBrowser({ initial }: { initial: ListingQuery }) {
   return (
     <div>
       <form
-        className="grid gap-3 rounded-3xl border border-line bg-paper p-4 md:grid-cols-[1fr_180px_180px]"
+        className="grid gap-4 border-y border-line py-6 md:grid-cols-[1fr_180px_180px]"
         onSubmit={(event) => event.preventDefault()}
       >
         <label className="block text-sm">

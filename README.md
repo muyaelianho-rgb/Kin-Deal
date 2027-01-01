@@ -1,6 +1,8 @@
 # Kin Deal
 
-Application web SocleX Lab pour les particuliers : annonces, visites virtuelles et gestion locative à Kinshasa. Elle s’installe depuis le navigateur, sans boutique.
+Application web pour les particuliers : annonces, visites virtuelles et gestion locative à Kinshasa. Elle s’installe depuis le navigateur, sans boutique. Un compte garde les visites, les biens et les demandes.
+
+Le slogan est « Voyez-le. Sécurisez-le. »
 
 ```bash
 npm install
