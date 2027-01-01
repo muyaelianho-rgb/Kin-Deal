@@ -57,7 +57,7 @@ export default function HomePage() {
       </nav>
 
       <section className="mt-14">
-        <div className="flex items-baseline justify-between gap-4 border-b border-ink/15 pb-3">
+        <div className="flex flex-col gap-2 border-b border-ink/15 pb-3 sm:flex-row sm:items-baseline sm:justify-between">
           <h2 className="font-serif text-[1.85rem]">À voir en ce moment</h2>
           <Link href="/annonces" className="text-sm text-ink/60 underline decoration-gold underline-offset-4">
             Toutes les annonces
@@ -90,12 +90,12 @@ export default function HomePage() {
       </section>
 
       <section className="mt-14">
-        <div className="flex items-baseline justify-between gap-4 border-b border-ink/15 pb-3">
+        <div className="flex flex-col gap-2 border-b border-ink/15 pb-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-serif text-[1.85rem]">Hôtels et restaurants</h2>
             <p className="mt-1 text-sm text-ink/60">Visite des lieux, puis l’itinéraire jusqu’à l’adresse.</p>
           </div>
-          <Link href="/annonces?deal=visite" className="shrink-0 text-sm text-ink/60 underline decoration-gold underline-offset-4">
+          <Link href="/annonces?deal=visite" className="text-sm text-ink/60 underline decoration-gold underline-offset-4">
             Voir les visites
           </Link>
         </div>

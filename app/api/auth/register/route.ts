@@ -1,7 +1,8 @@
-import { createSession, publicAccount, registerAccount, rejectCrossSite, sessionCookie } from "@/lib/auth";
+import { createSession, publicAccount, registerAccount, sessionCookie } from "@/lib/auth";
+import { rejectMutation } from "@/lib/guard";
 
 export async function POST(request: Request) {
-  const blocked = rejectCrossSite(request);
+  const blocked = await rejectMutation(request, "register", 8, 60 * 60 * 1000);
   if (blocked) return blocked;
   const body = (await request.json().catch(() => null)) as { name?: unknown; email?: unknown; password?: unknown } | null;
   if (!body) return Response.json({ error: "Formulaire illisible." }, { status: 400 });

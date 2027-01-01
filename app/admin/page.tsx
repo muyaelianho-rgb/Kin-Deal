@@ -36,6 +36,9 @@ export default async function AdminPage() {
   const listings = await sql<{ title: string; price: number; category: PropertyCategory }>(
     "select title, price, category from listings order by created_at desc",
   );
+  const events = await sql<{ kind: string; detail: string; created_at: string | Date }>(
+    "select kind, detail, created_at from security_events order by created_at desc limit 20",
+  );
 
   return (
     <div>
@@ -60,6 +63,20 @@ export default async function AdminPage() {
             {listings.map((listing) => (
               <li key={listing.title} className="border-b border-line py-3 text-sm">
                 {listing.title} · {isVisitPlace(listing.category) ? "Visite" : `${listing.price} USD`}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="mt-8">
+        <h2 className="font-serif text-3xl">Activité surveillée</h2>
+        {events.length === 0 ? (
+          <p className="mt-4 text-ink/70">Aucune activité suspecte pour le moment.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {events.map((event) => (
+              <li key={`${event.kind}-${String(event.created_at)}-${event.detail}`} className="border-b border-line py-3 text-sm">
+                {event.kind} · {event.detail}
               </li>
             ))}
           </ul>

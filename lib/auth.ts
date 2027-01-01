@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { recordEvent } from "./audit";
 import { sql } from "./db";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
 
@@ -34,6 +35,17 @@ export function rejectCrossSite(request: Request): Response | null {
   const site = request.headers.get("sec-fetch-site");
   if (site && site !== "same-origin" && site !== "none") {
     return Response.json({ error: "Requête refusée." }, { status: 403 });
+  }
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  if (origin && host) {
+    try {
+      if (new URL(origin).host !== host) {
+        return Response.json({ error: "Requête refusée." }, { status: 403 });
+      }
+    } catch {
+      return Response.json({ error: "Requête refusée." }, { status: 403 });
+    }
   }
   return null;
 }
@@ -85,6 +97,7 @@ export async function loginAccount(email: string, password: string, ip: string):
   await ensureAdmin();
   const cleanEmail = normalizeEmail(email);
   if (await lockedOut(cleanEmail, ip)) {
+    await recordEvent("verrou", "Connexion bloquée après trop d’essais.", ip);
     return Response.json({ error: "Trop d’essais. Réessayez dans 15 minutes." }, { status: 429 });
   }
   const rows = await sql<{ id: string; email: string; name: string; role: string; password_hash: string }>(
@@ -95,6 +108,7 @@ export async function loginAccount(email: string, password: string, ip: string):
   const ok = await verifyPassword(password, user?.password_hash ?? DUMMY_HASH);
   if (!user || !ok) {
     await sql("insert into login_attempts (id, email, ip) values ($1, $2, $3)", [randomUUID(), cleanEmail || "inconnu", ip]);
+    await recordEvent("connexion", "Échec de connexion.", ip);
     return Response.json({ error: "E-mail ou mot de passe incorrect." }, { status: 401 });
   }
   await sql("delete from login_attempts where email = $1 or ip = $2", [cleanEmail, ip]);

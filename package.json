@@ -6,7 +6,9 @@
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start --hostname 0.0.0.0 --port 3000",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test tests/**/*.test.ts"
+    "test": "node --experimental-strip-types --test tests/**/*.test.ts",
+    "security": "node scripts/security-check.mjs",
+    "secret-scan": "node scripts/secret-scan.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

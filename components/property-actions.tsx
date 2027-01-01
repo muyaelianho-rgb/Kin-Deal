@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isVisitPlace } from "@/lib/format";
+import { csrfHeaders } from "@/lib/client-csrf";
 import type { Property } from "@/lib/types";
 
 type Space = {
@@ -29,7 +30,7 @@ export function PropertyActions({ property }: { property: Property }) {
   async function save(next: Space) {
     const response = await fetch("/api/me/space", {
       method: "PUT",
-      headers: { "content-type": "application/json" },
+      headers: await csrfHeaders({ "content-type": "application/json" }),
       body: JSON.stringify(next),
     });
     if (response.ok) setSpace((await response.json()) as Space);

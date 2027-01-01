@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { readAccount, rejectCrossSite } from "@/lib/auth";
+import { readAccount } from "@/lib/auth";
+import { rejectMutation } from "@/lib/guard";
 import { sql } from "@/lib/db";
 import { getSeedProperty } from "@/lib/properties";
 import { getPublicListing } from "@/lib/listing-store";
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const blocked = rejectCrossSite(request);
+  const blocked = await rejectMutation(request, "space", 60, 15 * 60 * 1000);
   if (blocked) return blocked;
   const account = await readAccount(request);
   if (!account) return Response.json({ error: "Connectez-vous." }, { status: 401 });
@@ -46,7 +47,7 @@ export async function PUT(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const blocked = rejectCrossSite(request);
+  const blocked = await rejectMutation(request, "space", 60, 15 * 60 * 1000);
   if (blocked) return blocked;
   const account = await readAccount(request);
   if (!account) return Response.json({ error: "Connectez-vous." }, { status: 401 });

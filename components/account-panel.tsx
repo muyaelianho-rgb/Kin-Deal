@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { csrfHeaders } from "@/lib/client-csrf";
 
 type User = { email: string; name: string; role: string };
 
@@ -20,7 +21,7 @@ export function AccountPanel() {
   }, []);
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout", { method: "POST", headers: await csrfHeaders() });
     setUser(null);
   }
 
@@ -31,14 +32,29 @@ export function AccountPanel() {
         <Link href="/connexion" className="underline decoration-gold underline-offset-4">
           Connectez-vous
         </Link>
+        <span className="mx-2 text-ink/30">·</span>
+        <Link href="/inscription" className="underline decoration-gold underline-offset-4">
+          Créer un compte
+        </Link>
       </p>
     );
   }
 
   return (
-    <div className="max-w-md border-t border-ink/15 pt-5">
+    <div className="max-w-xl border-t border-ink/15 pt-5">
       <p className="font-serif text-3xl">{user.name}</p>
       <p className="mt-2 text-sm text-ink/70">{user.email}</p>
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        <Link href="/visites" className="border border-line bg-paper px-4 py-3 text-sm hover:border-ink">
+          Vos visites
+        </Link>
+        <Link href="/gestion" className="border border-line bg-paper px-4 py-3 text-sm hover:border-ink">
+          Votre bail
+        </Link>
+        <Link href="/publier" className="border border-line bg-paper px-4 py-3 text-sm hover:border-ink">
+          Vos annonces
+        </Link>
+      </div>
       {user.role === "admin" ? (
         <Link href="/admin" className="mt-4 inline-block text-sm underline decoration-gold underline-offset-4">
           Administration

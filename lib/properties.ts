@@ -127,7 +127,7 @@ export const properties: Property[] = [
     beds: 3,
     baths: 2,
     area: 150,
-    photo: garden,
+    photo: living,
     description:
       "Appartement de plain-pied dans une petite résidence. Deux places de parking et un gardien le soir.",
     rooms: [
@@ -151,7 +151,7 @@ export const properties: Property[] = [
     beds: 4,
     baths: 4,
     area: 410,
-    photo: apartment,
+    photo: suite,
     description:
       "Le dernier niveau d’un immeuble récent. Terrasse continue, quatre suites, et une vue dégagée sur la ville.",
     rooms: [
@@ -194,7 +194,7 @@ export const properties: Property[] = [
     beds: 0,
     baths: 0,
     area: 0,
-    photo: apartment,
+    photo: villa,
     description:
       "Hôtel face au fleuve, à visiter avant de s’y rendre. La réception ouvre sur un salon, et les chambres se parcourent pièce par pièce.",
     rooms: [
@@ -239,7 +239,7 @@ export const properties: Property[] = [
     beds: 0,
     baths: 0,
     area: 0,
-    photo: living,
+    photo: kitchen,
     description:
       "Restaurant sur rue passante, à visiter avant de s’y rendre. La salle, la cuisine et la terrasse se parcourent, puis l’itinéraire mène à l’adresse.",
     rooms: [

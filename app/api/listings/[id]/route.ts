@@ -1,4 +1,5 @@
-import { readAccount, rejectCrossSite } from "@/lib/auth";
+import { readAccount } from "@/lib/auth";
+import { rejectMutation } from "@/lib/guard";
 import { deleteListing, getPublicListing } from "@/lib/listing-store";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
@@ -9,7 +10,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 }
 
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
-  const blocked = rejectCrossSite(request);
+  const blocked = await rejectMutation(request, "delete", 30, 15 * 60 * 1000);
   if (blocked) return blocked;
   const account = await readAccount(request);
   if (!account) return Response.json({ error: "Connectez-vous." }, { status: 401 });
