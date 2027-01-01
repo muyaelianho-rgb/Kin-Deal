@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { csrfHeaders } from "@/lib/client-csrf";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -15,7 +16,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     event.preventDefault();
     const response = await fetch(mode === "login" ? "/api/auth/login" : "/api/auth/register", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: await csrfHeaders({ "content-type": "application/json" }),
       body: JSON.stringify(mode === "login" ? { email, password } : { name, email, password }),
     });
     const body = (await response.json().catch(() => null)) as { error?: string } | null;
@@ -32,12 +33,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       {mode === "register" ? (
         <label className="block text-sm">
           <span className="mb-1 block text-ink/60">Nom</span>
-          <input value={name} onChange={(event) => setName(event.target.value)} required className="field" />
+          <input value={name} onChange={(event) => setName(event.target.value)} required autoComplete="name" className="field" />
         </label>
       ) : null}
       <label className={`block text-sm ${mode === "register" ? "mt-4" : ""}`}>
         <span className="mb-1 block text-ink/60">E-mail</span>
-        <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="field" />
+        <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" className="field" />
       </label>
       <label className="mt-4 block text-sm">
         <span className="mb-1 block text-ink/60">Mot de passe</span>
@@ -47,6 +48,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           onChange={(event) => setPassword(event.target.value)}
           required
           minLength={mode === "register" ? 10 : 1}
+          autoComplete={mode === "register" ? "new-password" : "current-password"}
           className="field"
         />
       </label>
@@ -56,9 +58,15 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </button>
       <p className="mt-4 text-sm text-ink/70">
         {mode === "login" ? (
-          <Link href="/inscription" className="underline decoration-gold underline-offset-4">
-            Créer un compte
-          </Link>
+          <>
+            <Link href="/inscription" className="underline decoration-gold underline-offset-4">
+              Créer un compte
+            </Link>
+            <span className="mx-2 text-ink/30">·</span>
+            <Link href="/mot-de-passe" className="underline decoration-gold underline-offset-4">
+              Mot de passe oublié
+            </Link>
+          </>
         ) : (
           <Link href="/connexion" className="underline decoration-gold underline-offset-4">
             J’ai déjà un compte

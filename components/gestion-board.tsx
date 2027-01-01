@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { formatDate, formatMoney, nextDueDate } from "@/lib/format";
 import { findListing, getPublishedListings, getPublishedServerSnapshot, subscribeListings } from "@/lib/listings";
+import { csrfHeaders } from "@/lib/client-csrf";
 import type { MaintenanceRequest } from "@/lib/types";
 
 const DUE_DAY = 5;
@@ -56,7 +57,7 @@ export function GestionBoard() {
     if (!text || !lease) return;
     const response = await fetch("/api/me/space", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: await csrfHeaders({ "content-type": "application/json" }),
       body: JSON.stringify({ propertyId: lease.id, message: text }),
     });
     if (!response.ok) return;

@@ -1,4 +1,6 @@
-import { readAccount, rejectCrossSite } from "@/lib/auth";
+import { clientIp, readAccount } from "@/lib/auth";
+import { recordEvent } from "@/lib/audit";
+import { rejectMutation } from "@/lib/guard";
 import { readListingInput } from "@/lib/listing-input";
 import { insertListing, listPublicListings } from "@/lib/listing-store";
 import { catalogPhoto, photoFromBytes } from "@/lib/photo";
@@ -9,7 +11,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const blocked = rejectCrossSite(request);
+  const blocked = await rejectMutation(request, "publish", 20, 60 * 60 * 1000);
   if (blocked) return blocked;
   const account = await readAccount(request);
   if (!account) return Response.json({ error: "Connectez-vous pour publier." }, { status: 401 });
@@ -18,7 +20,10 @@ export async function POST(request: Request) {
   if (!form) return Response.json({ error: "Formulaire illisible." }, { status: 400 });
 
   const photo = await readPhoto(form);
-  if (!photo) return Response.json({ error: "La photo doit être une image JPEG, PNG ou WebP de moins de 240 Ko." }, { status: 400 });
+  if (!photo) {
+    await recordEvent("fichier", "Photo refusée.", clientIp(request));
+    return Response.json({ error: "La photo doit être une image JPEG, PNG ou WebP de moins de 240 Ko." }, { status: 400 });
+  }
 
   const checked = readListingInput(
     {
@@ -36,7 +41,10 @@ export async function POST(request: Request) {
     },
     photo,
   );
-  if (typeof checked === "string") return Response.json({ error: checked }, { status: 400 });
+  if (typeof checked === "string") {
+    await recordEvent("annonce", checked, clientIp(request));
+    return Response.json({ error: checked }, { status: 400 });
+  }
 
   const saved = await insertListing(account.id, checked);
   if (typeof saved === "string") return Response.json({ error: saved }, { status: 400 });
@@ -46,6 +54,7 @@ export async function POST(request: Request) {
 async function readPhoto(form: FormData): Promise<string | null> {
   const file = form.get("photo");
   if (file instanceof File && file.size > 0) {
+    if (file.size > 240_000) return null;
     const bytes = new Uint8Array(await file.arrayBuffer());
     return photoFromBytes(bytes);
   }

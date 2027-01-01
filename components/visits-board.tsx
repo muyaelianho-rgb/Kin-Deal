@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { findListing, getPublishedListings, getPublishedServerSnapshot, subscribeListings } from "@/lib/listings";
+import { csrfHeaders } from "@/lib/client-csrf";
 import type { Property } from "@/lib/types";
 
 type Space = {
@@ -35,7 +36,7 @@ export function VisitsBoard() {
     if (!space) return;
     const response = await fetch("/api/me/space", {
       method: "PUT",
-      headers: { "content-type": "application/json" },
+      headers: await csrfHeaders({ "content-type": "application/json" }),
       body: JSON.stringify({ ...space, tourIds: space.tourIds.filter((tourId) => tourId !== id) }),
     });
     if (response.ok) setSpace((await response.json()) as Space);

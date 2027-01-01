@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { communes, districts, quartiersFor } from "@/lib/kinshasa";
 import { categoryLabel, isVisitPlace, showsRooms } from "@/lib/format";
 import { forgetListing, rememberListing } from "@/lib/listings";
+import { csrfHeaders } from "@/lib/client-csrf";
 import { categories } from "@/lib/properties";
 import type { DealType, Property, PropertyCategory } from "@/lib/types";
 
@@ -94,7 +95,7 @@ export function PublishForm() {
     data.set("description", description);
     if (file) data.set("photo", file);
     else data.set("catalogPhoto", photo);
-    const response = await fetch("/api/listings", { method: "POST", body: data });
+    const response = await fetch("/api/listings", { method: "POST", headers: await csrfHeaders(), body: data });
     const body = (await response.json().catch(() => null)) as { error?: string; listing?: Property } | null;
     if (!response.ok || !body?.listing) {
       setError(body?.error ?? "La publication a été refusée.");
@@ -114,7 +115,7 @@ export function PublishForm() {
   }
 
   async function remove(id: string) {
-    const response = await fetch(`/api/listings/${id}`, { method: "DELETE" });
+    const response = await fetch(`/api/listings/${id}`, { method: "DELETE", headers: await csrfHeaders() });
     if (!response.ok) {
       setError("Cette annonce n’a pas pu être retirée.");
       return;
