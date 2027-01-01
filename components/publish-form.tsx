@@ -58,6 +58,7 @@ export function PublishForm() {
 
   function changeCategory(next: PropertyCategory) {
     setCategory(next);
+    if (next === "studio") setBeds("1");
     if (!file) {
       setPhoto(
         next === "appartement" || next === "studio" || next === "hotel"

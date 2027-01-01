@@ -6,9 +6,8 @@ export function newCsrfToken(): string {
   return randomBytes(32).toString("base64url");
 }
 
-export function csrfCookie(token: string): string {
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${CSRF_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secure}`;
+export function csrfCookie(token: string, secure: boolean): string {
+  return `${CSRF_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${secure ? "; Secure" : ""}`;
 }
 
 export function csrfOk(request: Request): boolean {

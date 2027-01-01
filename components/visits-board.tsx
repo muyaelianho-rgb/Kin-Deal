@@ -60,7 +60,7 @@ export function VisitsBoard() {
   return (
     <div className="space-y-14">
       <section>
-        <h2 className="font-serif text-3xl">Visites enregistrées</h2>
+        <h2 className="font-serif text-3xl">Sur votre compte</h2>
         {tours.length === 0 ? (
           <p className="mt-4 max-w-xl text-ink/70">Aucune visite pour l’instant. Ouvrez une annonce et enregistrez la visite virtuelle.</p>
         ) : (
